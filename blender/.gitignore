@@ -1,0 +1,7 @@
+fonts/
+tex*/
+*.png
+*.jpg
+*.exr
+.venv/
+__pycache__/
