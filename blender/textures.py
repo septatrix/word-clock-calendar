@@ -40,8 +40,35 @@ SHAPE = "circle"  # circle | hex | oct
 PROTO = False
 PROTO_SCALE = 0.41
 WARM = (255, 190, 120)
-LED_OFFSET = 1.25 / PROTO_SCALE     # LED 1.25 mm below the pad centre, behind the gold, clear of the numeral
 LED_PAD = 0.5 / PROTO_SCALE         # 0402 LED pads, 0.5 mm square, 1.0 mm apart
+PROTO_H_MM = 144.0                  # taller outline: grid sits a quarter pitch off the middle line
+
+
+def configure_proto():
+    """Switch the layout to the prototype outline.
+
+    The back board is the same board flipped top to bottom. With the grid a quarter pitch off
+    the board's middle line, a footprint in the gap between two pad rows lands exactly behind a
+    numeral once flipped: on the front board those footprints sit behind black mask, on the
+    back board they put each LED right behind its cut-out."""
+    global PROTO, H_MM, HOLES
+    PROTO = True
+    H_MM = PROTO_H_MM
+    HOLES = [(5.0, 5.0), (W_MM - 5.0, 5.0), (5.0, H_MM - 5.0), (W_MM - 5.0, H_MM - 5.0)]
+
+
+def led_footprints():
+    """(x, y) of every LED footprint on the board, in layout mm (top view).
+    After the top-to-bottom flip, footprint y becomes H_MM - y."""
+    pts = []
+    for r in range(6):
+        for c in range(13):
+            cx, cy = cell_center(r, c)
+            pts.append(("day", r, c, cx, H_MM - cy))
+    span = 13 * PITCH / 12
+    for i in range(12):
+        pts.append(("month", i, None, GRID_X0 + (i + 0.5) * span, H_MM - (MONTH_Y + 2.2)))
+    return pts
 
 
 def shape_pts(cx, cy, r):
@@ -181,8 +208,9 @@ def make(year, month, days, out_prefix, S=10, SS=2):
                 if dt.date(year, month, n) == TODAY:
                     col = (255, 250, 240)
                 if PROTO:
-                    # single-colour LEDs on a matrix driver: on or off, no dim idle level
-                    col = WARM if (b is not None or dt.date(year, month, n) == TODAY) else (0, 0, 0)
+                    # single-colour LEDs; the driver has per-LED PWM, so idle days get a dim level
+                    lit = b is not None or dt.date(year, month, n) == TODAY
+                    col = WARM if lit else tuple(int(v * 0.12) for v in WARM)
             ring(E, cx, cy, R_PAD, R_HALO, col, bg=(0, 0, 0))
             if valid:
                 # numeral cut through the gold -> open FR4, backlit
@@ -243,9 +271,11 @@ def make_bottom(out_prefix, S=10, SS=2):
     """Bottom side of the prototype board, drawn as seen through the board from the top.
 
     The same board is used twice. On the front board the bottom is where light gets in:
-    the mask is open under each pad. On the back board (mounted flipped) the bottom carries
-    the LEDs, which then face the front board. Each LED sits 1.25 mm below the pad centre,
-    behind the opaque gold, so on the front board its empty pads block no light.
+    the mask is open under each pad. On the back board, mounted flipped top to bottom,
+    the bottom carries the LEDs, which then face the front board across a 2 mm gap.
+    The LED footprints sit in the gaps between pad rows (see configure_proto), so after the
+    flip every LED is right behind a numeral, and on the front board they hide behind mask.
+    Everything on this side stays under 1 mm tall to fit the gap.
 
     Maps: bottom_matA.png  R = exposed copper (pads), G = open (no mask), B = silkscreen
           bottom_height.png relief
@@ -276,56 +306,59 @@ def make_bottom(out_prefix, S=10, SS=2):
     f_silk = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(3.4 * k))
     f_small = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(2.6 * k))
     w = 0.3 / PROTO_SCALE       # 0.3 mm traces
+    thin = int(0.15 / PROTO_SCALE * k)
 
-    def led_site(cx, cy):
-        h = LED_PAD / 2
-        for sx in (-1, 1):
-            px = cx + sx * LED_PAD
-            rect(C, px - h, cy - h, px + h, cy + h)
-
-    # LED matrix wiring under the mask: rows and columns between the cells
-    for r in range(6):
-        y = GRID_Y0 + PITCH * (r + 0.5) + LED_OFFSET
-        R.line([P(GRID_X0, y), P(GRID_X0 + 13 * PITCH, y)], fill=255, width=int(w * k))
-    for c in range(13):
-        x = GRID_X0 + PITCH * (c + 0.5) + LED_PAD
-        R.line([P(x, GRID_Y0 - 4), P(x, GRID_Y0 + 6 * PITCH)], fill=255, width=int(w * k))
-
+    # light gets in under each gold disk, and behind each month bar
     for r in range(6):
         for c in range(13):
-            cx, cy = cell_center(r, c)
-            octagon(O, cx, cy, 4.4, 255)               # light gets in under the gold disk
-            led_site(cx, cy + LED_OFFSET)
-            K.rectangle([P(cx - 2.2 * LED_PAD, cy + LED_OFFSET - LED_PAD), P(cx + 2.2 * LED_PAD, cy + LED_OFFSET + LED_PAD)],
-                        outline=255, width=int(0.15 / PROTO_SCALE * k))
+            octagon(O, *cell_center(r, c), 4.4, 255)
     span = 13 * PITCH / 12
     for i in range(12):
         x = GRID_X0 + (i + 0.5) * span
         rect(O, x - 5, MONTH_Y + 0.5, x + 5, MONTH_Y + 4.0)
-        led_site(x, MONTH_Y + 2.2)
 
-    # driver, microcontroller and USB-C in the top band
-    def ic(x0, y0, n_side, pitch, body_w, body_h, label):
-        for i in range(n_side):
-            px = x0 + i * pitch
-            rect(C, px - pitch * 0.3, y0 - 1.6, px + pitch * 0.3, y0)
-            rect(C, px - pitch * 0.3, y0 + body_h, px + pitch * 0.3, y0 + body_h + 1.6)
-        K.rectangle([P(x0 - 1.5, y0 + 0.4), P(x0 + (n_side - 1) * pitch + 1.5, y0 + body_h - 0.4)],
-                    outline=255, width=int(0.15 / PROTO_SCALE * k))
-        K.text(P(x0 + (n_side - 1) * pitch + 4.0, y0 + body_h / 2), label, font=f_small, anchor="lm", fill=255)
+    # LED matrix wiring under the mask, along the footprint rows and columns
+    rows = sorted({round(y, 3) for kind, *_, y in led_footprints() if kind == "day"})
+    for y in rows:
+        R.line([P(GRID_X0, y), P(GRID_X0 + 13 * PITCH, y)], fill=255, width=int(w * k))
+    for c in range(13):
+        x = GRID_X0 + PITCH * (c + 0.5) + LED_PAD
+        R.line([P(x, rows[0] - 2), P(x, rows[-1] + 2)], fill=255, width=int(w * k))
 
-    ic(18, 3.4, 12, 0.65 / PROTO_SCALE, 0, 9.0, "U1 HT16K33 (B)")
-    ic(W_MM - 78, 3.4, 12, 0.5 / PROTO_SCALE, 0, 9.0, "U2 TOUCH MCU (A)")
-    for i in range(12):                                   # USB-C, top edge
-        x = W_MM / 2 - 6.6 + i * 1.2
-        rect(C, x - 0.35, 0.6, x + 0.35, 3.2)
-    K.text(P(W_MM / 2, 6.6), "USB-C", font=f_small, anchor="mm", fill=255)
-    # board-to-board header on the centre line, mirror-symmetric pinout
-    for i in range(7):
-        circ(C, W_MM / 2 - 9 + i * 3.0, H_MM - 4.6, 1.0, 255)
-    K.text(P(W_MM / 2, H_MM - 8.4), "GND SDA SCL 5V SCL SDA GND", font=f_small, anchor="mm", fill=255)
-    K.text(P(14, H_MM - 4.6), "EVERYDAY TILE  PROTO", font=f_silk, anchor="lm", fill=255)
-    K.text(P(W_MM - 14, H_MM - 4.6), "A = FRONT   B = LEDS", font=f_silk, anchor="rm", fill=255)
+    h = LED_PAD / 2
+    for kind, *_, x, y in led_footprints():
+        for sx in (-1, 1):
+            px = x + sx * LED_PAD
+            rect(C, px - h, y - h, px + h, y + h)
+        K.rectangle([P(x - 2.2 * LED_PAD, y - LED_PAD), P(x + 2.2 * LED_PAD, y + LED_PAD)], outline=255, width=thin)
+
+    # QFN LED driver and touch microcontroller in the top band, both 0.9 mm tall
+    def qfn(cx, cy, side, n, label):
+        pitch = side * 0.8 / n
+        for i in range(n):
+            o = -side * 0.4 + (i + 0.5) * pitch
+            for (px, py, vertical) in ((cx + o, cy - side / 2, True), (cx + o, cy + side / 2, True),
+                                       (cx - side / 2, cy + o, False), (cx + side / 2, cy + o, False)):
+                if vertical:
+                    rect(C, px - pitch * 0.3, py - 0.9, px + pitch * 0.3, py + 0.9)
+                else:
+                    rect(C, px - 0.9, py - pitch * 0.3, px + 0.9, py + pitch * 0.3)
+        rect(C, cx - side * 0.3, cy - side * 0.3, cx + side * 0.3, cy + side * 0.3)
+        K.rectangle([P(cx - side / 2 - 1.6, cy - side / 2 - 1.6), P(cx + side / 2 + 1.6, cy + side / 2 + 1.6)],
+                    outline=255, width=thin)
+        K.text(P(cx + side / 2 + 3.4, cy), label, font=f_small, anchor="lm", fill=255)
+
+    qfn(34, 9.2, 4.0 / PROTO_SCALE, 7, "U1 IS31FL3731")
+    qfn(W_MM - 70, 9.2, 5.0 / PROTO_SCALE, 8, "U2 TOUCH MCU")
+    # power and I2C pads on the left edge, on the middle line: the flip maps them onto themselves
+    labels = ("5V", "SDA", "SCL", "GND")
+    for i, lab in enumerate(labels):
+        x = 2.8 + i * 3.1
+        circ(C, x, H_MM / 2, 1.05, 255)
+        K.text(P(x, H_MM / 2 - 2.6), lab, font=ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(1.7 * k)),
+               anchor="mb", fill=255)
+    K.text(P(W_MM / 2, H_MM - 4.8), "EVERYDAY TILE  PROTO   ·   FRONT: AS IS   ·   LEDS: FLIP TOP TO BOTTOM",
+           font=f_silk, anchor="mm", fill=255)
     for (x, y) in HOLES:
         circ(C, x, y, 3.0, 255)
 
@@ -354,7 +387,8 @@ if __name__ == "__main__":
     months = [int(a) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "all" else range(1, 13)
     if len(sys.argv) > 4:
         SHAPE = sys.argv[4]
-    PROTO = len(sys.argv) > 5 and sys.argv[5] == "proto"
+    if len(sys.argv) > 5 and sys.argv[5] == "proto":
+        configure_proto()
     ex = example_days(2026)
     if PROTO:
         make_bottom(f"{out}/", S=S)

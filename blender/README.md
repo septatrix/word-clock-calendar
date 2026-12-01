@@ -32,8 +32,12 @@ with the Cycles renderer on the CPU.
 - `proto.py` renders the 100 × 100 mm prototype:
   the tile scaled to 41 % (98 × 57 mm) on two identical boards.
   The front board shows the pads;
-  the same board, flipped, sits 1 mm behind it
+  the same board, flipped top to bottom, sits 2 mm behind it
   with single-colour 0402 LEDs facing forward.
+  The grid sits a quarter pitch off the board's middle line
+  and the LED footprints sit between pad rows,
+  so after the flip every LED is right behind a numeral,
+  while on the front board the same footprints hide behind black mask.
   Modes: `pair` (both sides on a desk), `stack` (assembled, daylight),
   `dark` (light transported through the gap and the front board)
   and `probe` (bleed into neighbouring cells, with an optional baffle in the gap).
@@ -85,8 +89,8 @@ samples, scale, the finish (`enig` or `hasl`), the gap in mm and the baffle (`0`
 .venv/bin/python textures.py tex-proto 20 10 oct proto
 .venv/bin/python proto.py pair tex-proto pair.png 96 0.84 hasl
 .venv/bin/python proto.py stack tex-proto stack.png 96 0.84 enig
-.venv/bin/python proto.py dark tex-proto dark.png 160 0.84 enig 1.0
-.venv/bin/python proto.py probe tex-proto probe.exr 256 1 enig 1.0 1
+.venv/bin/python proto.py dark tex-proto dark.png 160 0.84 enig 2.0
+.venv/bin/python proto.py probe tex-proto probe.exr 256 1 enig 2.0 1
 ```
 
 Dark-room renders also take the via fence (`0` or `1`)
@@ -124,7 +128,8 @@ The visible faint outlines around unlit neighbors in dark renders
 are light reflecting off their gold rings after it has left the lit cell,
 not light travelling through the FR4.
 
-At the prototype's 41 % scale the cells are much closer together,
-and about 1 % reaches each direct neighbour
-(`proto.py probe`, 1 mm gap; a black baffle in the gap barely changes it,
-because the bleed comes from the front board's FR4, not the gap).
+At the prototype's 41 % scale the cells are much closer together.
+With each LED behind its numeral and a 2 mm gap,
+about 0.4–0.5 % reaches each direct neighbour,
+and a black baffle in the gap halves that
+(`proto.py probe`).

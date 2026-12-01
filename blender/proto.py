@@ -1,10 +1,12 @@
 """Renders of the 100 x 100 mm prototype: two identical boards in a sandwich.
 
 The board is the full tile scaled to 41 % (98 x 57 mm) so it gets the cheap prototype price.
-One design is ordered once and fitted two ways:
-  A, front board: touch microcontroller only; the pads face the viewer.
-  B, back board:  single-colour 0402 LEDs and an HT16K33 driver; mounted flipped,
-                  so its LED side faces the back of board A across a small air gap.
+One design is ordered once and both boards get the full parts list:
+  front board: its pads face the viewer; its touch microcontroller reads them.
+  back board:  the same board flipped top to bottom, 2 mm behind. Its single-colour 0402 LEDs
+               (driven by an IS31FL3731) face the front board. The LED footprints sit between
+               pad rows, so after the flip each LED is right behind a numeral, while on the
+               front board the same footprints hide behind black mask.
 
 usage: python proto.py <shot> <texdir> <out> [samples] [scale] [finish] [gap_mm] [baffle 0|1]
   shot    pair   both boards side by side on a desk (A face up, B LED side up)
@@ -30,9 +32,10 @@ shot, texdir, out = sys.argv[1], sys.argv[2], sys.argv[3]
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 128
 scale = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
 finish = sys.argv[6] if len(sys.argv) > 6 else "enig"
-GAP = (float(sys.argv[7]) if len(sys.argv) > 7 else 1.0) * 0.001
+GAP = (float(sys.argv[7]) if len(sys.argv) > 7 else 2.0) * 0.001
 BAFFLE = len(sys.argv) > 8 and sys.argv[8] == "1"
 
+T.configure_proto()
 K = T.PROTO_SCALE
 MM = 0.001
 W, H, TH = T.W_MM * K * MM, T.H_MM * K * MM, 1.6 * MM
@@ -198,11 +201,12 @@ def box(name, size, loc, mat, parent=None):
 
 
 def planar_uv(me, mirror=False):
+    """mirror=True flips the artwork top to bottom (for the flipped back board)."""
     uv = me.uv_layers.new(name="UV")
     for loop in me.loops:
         co = me.vertices[loop.vertex_index].co
-        u = (co.x + W / 2) / W
-        uv.data[loop.index].uv = ((1 - u) if mirror else u, (co.y + H / 2) / H)
+        v = (co.y + H / 2) / H
+        uv.data[loop.index].uv = ((co.x + W / 2) / W, (1 - v) if mirror else v)
 
 
 def board(variant, loc, flip=False, top_emit=0.0):
@@ -245,26 +249,16 @@ def board(variant, loc, flip=False, top_emit=0.0):
     planar_uv(me)
     ob.parent = rig
 
-    zb = -TH / 2          # bottom face
-    if variant == "B":
-        for r in range(6):
-            for cc in range(13):
-                cx, cy = T.cell_center(r, cc)
-                led_part(L(cx, cy + T.LED_OFFSET), zb, rig)
-        span = 13 * T.PITCH / 12
-        for i in range(12):
-            led_part(L(T.GRID_X0 + (i + 0.5) * span, T.MONTH_Y + 2.2), zb, rig)
-        p = L(18 + 5.5 * 0.65 / K, 3.4 + 4.5)
-        box("ht16k33", (8.2 * MM, 5.3 * MM, 1.5 * MM), (p.x, p.y, zb - 0.75 * MM), IC_BLACK, rig)
-    else:
-        p = L(T.W_MM - 78 + 5.5 * 0.5 / K, 3.4 + 4.5)
-        box("mcu", (7 * MM, 7 * MM, 0.9 * MM), (p.x, p.y, zb - 0.45 * MM), IC_BLACK, rig)
-    p = L(T.W_MM / 2, 3.2)
-    box("usb_c", (8.9 * MM, 7.3 * MM, 3.2 * MM), (p.x, p.y + 1.0 * MM, zb - 1.6 * MM), METAL, rig)
+    zb = -TH / 2          # bottom face: everything here is under 1 mm, to fit the 2 mm gap
+    for kind, *_, x, y in T.led_footprints():
+        led_part(L(x, y), zb, rig)
+    for (x, y, side) in ((34, 9.2, 4.0), (T.W_MM - 70, 9.2, 5.0)):   # IS31FL3731, touch MCU (QFN)
+        p = L(x, y)
+        box("qfn", (side * MM, side * MM, 0.9 * MM), (p.x, p.y, zb - 0.45 * MM), IC_BLACK, rig)
 
     rig.location = loc
     if flip:
-        rig.rotation_euler.y = math.pi
+        rig.rotation_euler.x = math.pi          # flipped top to bottom
     return rig
 
 
@@ -428,11 +422,12 @@ def transport_stack(lit_cells, month_led=True, led_power=1500.0):
     plane("front_bottom_skin", -TH, bot)
     back = skin_material("back_led_side", f"{texdir}/bottom_matA.png", f"{texdir}/bottom_height.png", bottom=True)
     z_back = -TH - GAP
-    plane("back_led_side", z_back, back, mirror=True)
+    plane("back_led_side", z_back, back, mirror=True)      # flipped top to bottom
     box("back_core", (W, H, TH), (0, 0, z_back - TH / 2), FR4_EDGE)
-    for (r, cc) in lit_cells:
+    # after the flip each LED sits right behind its numeral, and the month LED behind its bar
+    for (r, cc, rel) in lit_cells:
         cx, cy = T.cell_center(r, cc)
-        emitter(L(cx, cy + T.LED_OFFSET), z_back, led_power)
+        emitter(L(cx, cy), z_back, led_power * rel)
     if month_led:
         span = 13 * T.PITCH / 12
         emitter(L(T.GRID_X0 + (MONTH - 0.5) * span, T.MONTH_Y + 2.2), z_back, led_power * 0.6)
@@ -482,15 +477,15 @@ def month_lit_cells():
         for cc in range(13):
             n = 7 * r + cc - 5
             if first <= cc <= last and 1 <= n <= length:
-                if (MONTH, n) in days or dt.date(YEAR, MONTH, n) == T.TODAY:
-                    cells.append((r, cc))
+                lit = (MONTH, n) in days or dt.date(YEAR, MONTH, n) == T.TODAY
+                cells.append((r, cc, 1.0 if lit else 0.012))     # idle days: dim PWM level
     return cells
 
 
 # ---------------- shots ----------------
 if shot == "pair":
-    board("A", (-0.056, 0.0, TH / 2))
-    b = board("B", (0.056, 0.006, TH / 2 + 3.2 * MM), flip=True)   # resting on its USB-C and parts
+    board("A", (-0.056, 0.0, TH / 2 + 0.9 * MM))                # resting on its parts
+    b = board("B", (0.056, 0.006, TH / 2), flip=True)           # LED side up
     b.rotation_euler.z = math.radians(-4)
     coin((0.0, -0.052, 1.15 * MM))
     desk(0.0)
@@ -506,7 +501,7 @@ elif shot == "stack":
     zb = -TH - GAP - TH / 2
     board("B", (0, 0, zb), flip=True)
     screws_and_spacers(TH / 2, -TH / 2, GAP)
-    lift = TH / 2 + GAP + TH + 3.2 * MM      # parts on the back board's far side
+    lift = TH / 2 + GAP + TH                 # back board's plain side rests on the desk
     for o in bpy.data.objects:
         if o.parent is None and o.type in ("MESH", "EMPTY"):
             o.location.z += lift
@@ -524,7 +519,7 @@ elif shot == "dark":
     camera((-0.075, -0.11, 0.085), (0.004, 0.003, -0.004), 60, 5.6, (0, -0.003, 0), (1800, 1200))
 elif shot == "probe":
     PC = (2, 6)
-    transport_stack([PC], month_led=False)
+    transport_stack([(*PC, 1.0)], month_led=False)
     world(0.0)
     cd = bpy.data.cameras.new("cam")
     cd.type = "ORTHO"
