@@ -29,6 +29,14 @@ with the Cycles renderer on the CPU.
   so bleed into neighboring cells comes from the simulation.
   `probe` mode lights one LED and prints how much light leaves each neighbor's openings,
   with or without a via fence on the cell borders.
+- `proto.py` renders the 100 × 100 mm prototype:
+  the tile scaled to 41 % (98 × 57 mm) on two identical boards.
+  The front board shows the pads;
+  the same board, flipped, sits 1 mm behind it
+  with single-colour 0402 LEDs facing forward.
+  Modes: `pair` (both sides on a desk), `stack` (assembled, daylight),
+  `dark` (light transported through the gap and the front board)
+  and `probe` (bleed into neighbouring cells, with an optional baffle in the gap).
 - `sheet.py` puts the flat artwork of the three pad shapes side by side.
 - `fetch_fonts.py` downloads the Jost typeface (SIL Open Font License) into `fonts/`.
 
@@ -67,6 +75,20 @@ then optionally the sample count and a resolution scale (1.0 = 1800 × 1200):
 .venv/bin/python scene.py upright tex-oct-year upright.png 96 0.84
 ```
 
+The prototype needs its own textures:
+the fifth argument `proto` simplifies the artwork for cheap design rules
+and also writes the bottom-side artwork (`bottom_matA.png`).
+`proto.py` then takes the shot, the texture directory, the output,
+samples, scale, the finish (`enig` or `hasl`), the gap in mm and the baffle (`0` or `1`):
+
+```sh
+.venv/bin/python textures.py tex-proto 20 10 oct proto
+.venv/bin/python proto.py pair tex-proto pair.png 96 0.84 hasl
+.venv/bin/python proto.py stack tex-proto stack.png 96 0.84 enig
+.venv/bin/python proto.py dark tex-proto dark.png 160 0.84 enig 1.0
+.venv/bin/python proto.py probe tex-proto probe.exr 256 1 enig 1.0 1
+```
+
 Dark-room renders also take the via fence (`0` or `1`)
 and, after samples and scale,
 the FR4 scattering and absorption coefficients per metre.
@@ -101,3 +123,8 @@ Bleed stays small because the black mask between pads absorbs light reaching it 
 The visible faint outlines around unlit neighbors in dark renders
 are light reflecting off their gold rings after it has left the lit cell,
 not light travelling through the FR4.
+
+At the prototype's 41 % scale the cells are much closer together,
+and about 1 % reaches each direct neighbour
+(`proto.py probe`, 1 mm gap; a black baffle in the gap barely changes it,
+because the bleed comes from the front board's FR4, not the gap).

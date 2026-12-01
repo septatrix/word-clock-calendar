@@ -35,6 +35,14 @@ MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 TODAY = dt.date(2026, 12, 1)
 SHAPE = "circle"  # circle | hex | oct
 
+# 100 x 100 mm prototype: the same layout scaled to 41 %, with artwork simplified so every
+# feature stays above cheap 2-layer design rules, and single-colour warm-white LEDs.
+PROTO = False
+PROTO_SCALE = 0.41
+WARM = (255, 190, 120)
+LED_OFFSET = 1.25 / PROTO_SCALE     # LED 1.25 mm below the pad centre, behind the gold, clear of the numeral
+LED_PAD = 0.5 / PROTO_SCALE         # 0402 LED pads, 0.5 mm square, 1.0 mm apart
+
 
 def shape_pts(cx, cy, r):
     """Pad outline at 'radius' r; rings are offsets from the R_PAD outline."""
@@ -127,8 +135,14 @@ def make(year, month, days, out_prefix, S=10, SS=2):
         pshape(dr, cx, cy, r1, fill)
         pshape(dr, cx, cy, r0, bg)
 
-    f_num = ImageFont.truetype(FONT_DIR + "Jost-300.ttf", int(6.4 * k))
-    f_month = ImageFont.truetype(FONT_DIR + "Jost-300.ttf", int(7.0 * k))
+    if PROTO:
+        f_num = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(6.9 * k))
+        f_month = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(7.2 * k))
+        rings = [(4.85, 5.45)]
+    else:
+        f_num = ImageFont.truetype(FONT_DIR + "Jost-300.ttf", int(6.4 * k))
+        f_month = ImageFont.truetype(FONT_DIR + "Jost-300.ttf", int(7.0 * k))
+        rings = RINGS
 
     w = iso_wd(year, month, 1)
     first, last = 7 - w, 13 - w
@@ -152,7 +166,7 @@ def make(year, month, days, out_prefix, S=10, SS=2):
         for c in range(13):
             n = 7 * r + c - 5
             cx, cy = cell_center(r, c)
-            for r0, r1 in reversed(RINGS):
+            for r0, r1 in reversed(rings):
                 ring(G, cx, cy, r0, r1, 255)
             pshape(G, cx, cy, R_PAD, 255)
             ring(Wn, cx, cy, R_PAD, R_HALO, 255)
@@ -166,6 +180,9 @@ def make(year, month, days, out_prefix, S=10, SS=2):
                     col = tuple(int(v * 0.6) for v in IDLE)
                 if dt.date(year, month, n) == TODAY:
                     col = (255, 250, 240)
+                if PROTO:
+                    # single-colour LEDs on a matrix driver: on or off, no dim idle level
+                    col = WARM if (b is not None or dt.date(year, month, n) == TODAY) else (0, 0, 0)
             ring(E, cx, cy, R_PAD, R_HALO, col, bg=(0, 0, 0))
             if valid:
                 # numeral cut through the gold -> open FR4, backlit
@@ -184,8 +201,11 @@ def make(year, month, days, out_prefix, S=10, SS=2):
     for r in range(1, 6):
         for c in range(1, 13):
             ix, iy = GRID_X0 + PITCH * c, GRID_Y0 + PITCH * r
-            dot(ix, iy, 0.75)
+            dot(ix, iy, 0.95 if PROTO else 0.75)
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if PROTO:
+                    dot(ix + dx * 2.1, iy + dy * 2.1, 0.5)
+                    continue
                 dot(ix + dx * 1.9, iy + dy * 1.9, 0.38)
                 dot(ix + dx * 3.2, iy + dy * 3.2, 0.22)
 
@@ -199,10 +219,10 @@ def make(year, month, days, out_prefix, S=10, SS=2):
             E.rounded_rectangle([P(x - 4.2, MONTH_Y + 2.0), P(x + 4.2, MONTH_Y + 2.45)], radius=0.2 * k, fill=(255, 230, 190))
 
     # ---- frame line, holes, castellations ----
-    G.rounded_rectangle([P(9.5, 9.5), P(W_MM - 9.5, H_MM - 9.5)], radius=3 * k, outline=255, width=int(0.2 * k))
+    G.rounded_rectangle([P(9.5, 9.5), P(W_MM - 9.5, H_MM - 9.5)], radius=3 * k, outline=255, width=int((0.4 if PROTO else 0.2) * k))
     for (x, y) in HOLES:
         circ(G, x, y, 3.0, 255)
-    for x, y in castellations():
+    for x, y in ([] if PROTO else castellations()):
         circ(G, x, y, 1.6, 255)
 
     def down(img):
@@ -219,6 +239,113 @@ def make(year, month, days, out_prefix, S=10, SS=2):
     h.save(out_prefix + "_height.png")
 
 
+def make_bottom(out_prefix, S=10, SS=2):
+    """Bottom side of the prototype board, drawn as seen through the board from the top.
+
+    The same board is used twice. On the front board the bottom is where light gets in:
+    the mask is open under each pad. On the back board (mounted flipped) the bottom carries
+    the LEDs, which then face the front board. Each LED sits 1.25 mm below the pad centre,
+    behind the opaque gold, so on the front board its empty pads block no light.
+
+    Maps: bottom_matA.png  R = exposed copper (pads), G = open (no mask), B = silkscreen
+          bottom_height.png relief
+    """
+    k = S * SS
+    Wp, Hp = int(W_MM * k), int(H_MM * k)
+    cu = Image.new("L", (Wp, Hp), 0)
+    op = Image.new("L", (Wp, Hp), 0)
+    sk = Image.new("L", (Wp, Hp), 0)
+    tr = Image.new("L", (Wp, Hp), 0)
+    C, O, K, R = (ImageDraw.Draw(i) for i in (cu, op, sk, tr))
+
+    def P(x, y):
+        return (x * k, y * k)
+
+    def rect(dr, x0, y0, x1, y1, fill=255):
+        dr.rectangle([P(x0, y0), P(x1, y1)], fill=fill)
+
+    def circ(dr, cx, cy, r, fill):
+        dr.ellipse([(cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k], fill=fill)
+
+    def octagon(dr, cx, cy, a, fill):
+        rr = a / math.cos(math.radians(22.5))
+        pts = [(cx + rr * math.cos(math.radians(22.5 + 45 * i)), cy + rr * math.sin(math.radians(22.5 + 45 * i)))
+               for i in range(8)]
+        dr.polygon([P(x, y) for x, y in pts], fill=fill)
+
+    f_silk = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(3.4 * k))
+    f_small = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(2.6 * k))
+    w = 0.3 / PROTO_SCALE       # 0.3 mm traces
+
+    def led_site(cx, cy):
+        h = LED_PAD / 2
+        for sx in (-1, 1):
+            px = cx + sx * LED_PAD
+            rect(C, px - h, cy - h, px + h, cy + h)
+
+    # LED matrix wiring under the mask: rows and columns between the cells
+    for r in range(6):
+        y = GRID_Y0 + PITCH * (r + 0.5) + LED_OFFSET
+        R.line([P(GRID_X0, y), P(GRID_X0 + 13 * PITCH, y)], fill=255, width=int(w * k))
+    for c in range(13):
+        x = GRID_X0 + PITCH * (c + 0.5) + LED_PAD
+        R.line([P(x, GRID_Y0 - 4), P(x, GRID_Y0 + 6 * PITCH)], fill=255, width=int(w * k))
+
+    for r in range(6):
+        for c in range(13):
+            cx, cy = cell_center(r, c)
+            octagon(O, cx, cy, 4.4, 255)               # light gets in under the gold disk
+            led_site(cx, cy + LED_OFFSET)
+            K.rectangle([P(cx - 2.2 * LED_PAD, cy + LED_OFFSET - LED_PAD), P(cx + 2.2 * LED_PAD, cy + LED_OFFSET + LED_PAD)],
+                        outline=255, width=int(0.15 / PROTO_SCALE * k))
+    span = 13 * PITCH / 12
+    for i in range(12):
+        x = GRID_X0 + (i + 0.5) * span
+        rect(O, x - 5, MONTH_Y + 0.5, x + 5, MONTH_Y + 4.0)
+        led_site(x, MONTH_Y + 2.2)
+
+    # driver, microcontroller and USB-C in the top band
+    def ic(x0, y0, n_side, pitch, body_w, body_h, label):
+        for i in range(n_side):
+            px = x0 + i * pitch
+            rect(C, px - pitch * 0.3, y0 - 1.6, px + pitch * 0.3, y0)
+            rect(C, px - pitch * 0.3, y0 + body_h, px + pitch * 0.3, y0 + body_h + 1.6)
+        K.rectangle([P(x0 - 1.5, y0 + 0.4), P(x0 + (n_side - 1) * pitch + 1.5, y0 + body_h - 0.4)],
+                    outline=255, width=int(0.15 / PROTO_SCALE * k))
+        K.text(P(x0 + (n_side - 1) * pitch + 4.0, y0 + body_h / 2), label, font=f_small, anchor="lm", fill=255)
+
+    ic(18, 3.4, 12, 0.65 / PROTO_SCALE, 0, 9.0, "U1 HT16K33 (B)")
+    ic(W_MM - 78, 3.4, 12, 0.5 / PROTO_SCALE, 0, 9.0, "U2 TOUCH MCU (A)")
+    for i in range(12):                                   # USB-C, top edge
+        x = W_MM / 2 - 6.6 + i * 1.2
+        rect(C, x - 0.35, 0.6, x + 0.35, 3.2)
+    K.text(P(W_MM / 2, 6.6), "USB-C", font=f_small, anchor="mm", fill=255)
+    # board-to-board header on the centre line, mirror-symmetric pinout
+    for i in range(7):
+        circ(C, W_MM / 2 - 9 + i * 3.0, H_MM - 4.6, 1.0, 255)
+    K.text(P(W_MM / 2, H_MM - 8.4), "GND SDA SCL 5V SCL SDA GND", font=f_small, anchor="mm", fill=255)
+    K.text(P(14, H_MM - 4.6), "EVERYDAY TILE  PROTO", font=f_silk, anchor="lm", fill=255)
+    K.text(P(W_MM - 14, H_MM - 4.6), "A = FRONT   B = LEDS", font=f_silk, anchor="rm", fill=255)
+    for (x, y) in HOLES:
+        circ(C, x, y, 3.0, 255)
+
+    sk = Image.composite(Image.new("L", sk.size, 0), sk, cu)
+    sk = Image.composite(Image.new("L", sk.size, 0), sk, op)
+    op = Image.composite(op, Image.new("L", op.size, 0), cu.point(lambda v: 255 - v))
+
+    def down(img):
+        return img.resize((int(W_MM * S), int(H_MM * S)), Image.LANCZOS)
+
+    cu, op, sk, tr = map(down, (cu, op, sk, tr))
+    Image.merge("RGB", (cu, op, sk)).save(out_prefix + "bottom_matA.png")
+    h = Image.new("L", cu.size, 150)
+    h = ImageChops.add(h, tr.point(lambda v: v * 30 // 255))
+    h = ImageChops.subtract(h, op.point(lambda v: v * 90 // 255))
+    h = ImageChops.add(h, sk.point(lambda v: v * 30 // 255))
+    h = h.filter(ImageFilter.GaussianBlur(S * 0.06))
+    h.save(out_prefix + "bottom_height.png")
+
+
 if __name__ == "__main__":
     import sys
     out = sys.argv[1]
@@ -227,7 +354,10 @@ if __name__ == "__main__":
     months = [int(a) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "all" else range(1, 13)
     if len(sys.argv) > 4:
         SHAPE = sys.argv[4]
+    PROTO = len(sys.argv) > 5 and sys.argv[5] == "proto"
     ex = example_days(2026)
+    if PROTO:
+        make_bottom(f"{out}/", S=S)
     for m in months:
         make(2026, m, ex, f"{out}/m{m:02d}", S=S)
         print("tile", m)
