@@ -1,6 +1,6 @@
 """Blender (bpy) scene for the tiled everyday calendar PCB.
 
-usage: python scene.py <shot: hero|macro|wall> <texdir> <out.png> [samples] [scale]
+usage: python scene.py <shot: hero|macro|wall|upright|hang> <texdir> <out.png> [samples] [scale]
 """
 import os
 import sys
@@ -302,6 +302,234 @@ def table(z):
     bpy.context.object.data.materials.append(TABLE)
 
 
+# ---------------- room scenes ----------------
+import math  # noqa: E402
+
+
+def calendar_rig(before):
+    """Parent everything built since `before` to one empty so the calendar can be stood up."""
+    rig = bpy.data.objects.new("calendar", None)
+    bpy.context.collection.objects.link(rig)
+    for o in bpy.data.objects:
+        if o not in before and o is not rig and o.parent is None:
+            o.parent = rig
+    return rig
+
+
+def mat_wood(name, light, dark, scale=(1, 1, 1), planks=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    n, ln = nt.nodes, nt.links
+    p = n["Principled BSDF"]
+    p.inputs["Roughness"].default_value = 0.45
+    tc = n.new("ShaderNodeTexCoord")
+    mp = n.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = scale
+    ln.new(tc.outputs["Object"], mp.inputs["Vector"])
+    grain = n.new("ShaderNodeTexWave")
+    grain.wave_type = "BANDS"
+    grain.bands_direction = "Z"
+    grain.inputs["Scale"].default_value = 60
+    grain.inputs["Distortion"].default_value = 3
+    grain.inputs["Detail"].default_value = 4
+    ln.new(mp.outputs["Vector"], grain.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
+    ln.new(grain.outputs["Fac"], ramp.inputs["Fac"])
+    col = ramp.outputs["Color"]
+    if planks:
+        br = n.new("ShaderNodeTexBrick")
+        br.inputs["Scale"].default_value = 1.0
+        br.inputs["Brick Width"].default_value = 1.4
+        br.inputs["Row Height"].default_value = 0.16
+        br.inputs["Mortar Size"].default_value = 0.002
+        br.inputs["Color1"].default_value = (1, 1, 1, 1)
+        br.inputs["Color2"].default_value = (0.82, 0.8, 0.78, 1)
+        br.inputs["Mortar"].default_value = (0.25, 0.22, 0.2, 1)
+        ln.new(tc.outputs["Object"], br.inputs["Vector"])
+        mul = n.new("ShaderNodeMix")
+        mul.data_type = "RGBA"
+        mul.blend_type = "MULTIPLY"
+        mul.inputs["Factor"].default_value = 1.0
+        ln.new(col, mul.inputs[6])
+        ln.new(br.outputs["Color"], mul.inputs[7])
+        col = mul.outputs[2]
+    ln.new(col, p.inputs["Base Color"])
+    return m
+
+
+def mat_plaster():
+    m = bpy.data.materials.new("plaster")
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (0.78, 0.76, 0.72, 1)
+    p.inputs["Roughness"].default_value = 0.9
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 300
+    noise.inputs["Detail"].default_value = 8
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    return m
+
+
+def room(wall_y):
+    """Plaster wall behind the calendar, oak plank floor, painted skirting board."""
+    box("wall", (9.0, 0.1, 3.2), (0, wall_y + 0.05, 1.6), mat_plaster()).modifiers.clear()
+    fl = box("floor", (9.0, 7.0, 0.02), (0, wall_y - 3.5, -0.01),
+             mat_wood("oak_floor", (0.46, 0.33, 0.20), (0.34, 0.23, 0.13), (1, 1, 1), planks=True))
+    fl.modifiers.clear()
+    box("skirting", (9.0, 0.015, 0.08), (0, wall_y - 0.0075, 0.04),
+        principled("skirting_paint", (0.8, 0.79, 0.76), 0.0, 0.4))
+
+
+def window_light():
+    # a tall window out of frame to the left, plus soft sky fill
+    area("window", (-2.6, -1.4, 1.7), (0.3, 0.0, 1.1), (1.2, 1.6), 500, (1.0, 0.96, 0.9))
+    area("bounce", (1.8, -2.6, 1.4), (0.0, 0.0, 1.0), (1.5, 1.5), 25)
+    bpy.data.objects["bounce"].visible_glossy = False   # keep it out of the glossy mask
+
+
+def sideboard(wall_y):
+    """Low walnut sideboard against the wall; returns the height of its top."""
+    walnut = mat_wood("walnut", (0.20, 0.11, 0.06), (0.10, 0.05, 0.03), (1, 1, 1))
+    w, d, h = 1.6, 0.42, 0.74
+    yc = wall_y - 0.01 - d / 2
+    box("sb_body", (w, d, h - 0.12), (0, yc, 0.12 + (h - 0.12) / 2), walnut)
+    for x in (-w / 2 + 0.05, w / 2 - 0.05):
+        for y in (yc - d / 2 + 0.05, yc + d / 2 - 0.05):
+            leg = box("sb_leg", (0.03, 0.03, 0.12), (x, y, 0.06), walnut)
+    # door seams
+    for x in (-w / 4, 0, w / 4):
+        s = box("sb_seam", (0.003, 0.002, h - 0.16), (x, yc - d / 2 - 0.0005, 0.12 + (h - 0.12) / 2),
+                principled("seam", (0.05, 0.03, 0.02), 0.0, 0.8))
+        s.modifiers.clear()
+    return h
+
+
+def decor(top):
+    """A stack of books and a ceramic vase with a few stems beside the calendar."""
+    cloth = [(0.55, 0.52, 0.46), (0.20, 0.24, 0.27), (0.70, 0.66, 0.58)]
+    z = top
+    for i, (t, col) in enumerate(zip((0.035, 0.028, 0.04), cloth)):
+        b = box(f"book{i}", (0.26 - 0.02 * i, 0.19 - 0.01 * i, t), (0.58 + 0.01 * i, -0.17, z + t / 2),
+                principled(f"cloth{i}", col, 0.0, 0.75))
+        b.rotation_euler.z = math.radians(4 - 5 * i)
+        z += t
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.055, depth=0.24, location=(-0.62, -0.2, top + 0.12))
+    v = bpy.context.object
+    v.data.materials.append(principled("ceramic", (0.86, 0.84, 0.8), 0.0, 0.35))
+    bev = v.modifiers.new("bevel", "BEVEL")
+    bev.width = 0.012
+    bev.segments = 6
+    bpy.ops.object.shade_smooth()
+    stem = principled("stem", (0.30, 0.33, 0.18), 0.0, 0.6)
+    for i, (dx, dy, tilt) in enumerate(((0.0, 0.0, 6), (0.015, 0.01, -9), (-0.012, 0.012, 14))):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.0025, depth=0.42,
+                                            location=(-0.62 + dx, -0.2 + dy, top + 0.40))
+        st = bpy.context.object
+        st.rotation_euler = (math.radians(tilt), math.radians(tilt * 0.6), 0)
+        st.data.materials.append(stem)
+
+
+def cable(points):
+    """Black fabric power cable along a smooth curve."""
+    cu = bpy.data.curves.new("cable", "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = 0.0024
+    cu.bevel_resolution = 4
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(points) - 1)
+    for pt, co in zip(sp.points, points):
+        pt.co = (*co, 1)
+    sp.use_endpoint_u = True
+    sp.order_u = 3
+    sp.resolution_u = 24
+    ob = bpy.data.objects.new("cable", cu)
+    bpy.context.collection.objects.link(ob)
+    cu.materials.append(principled("cable_black", (0.012, 0.012, 0.012), 0.0, 0.95))
+    return ob
+
+
+def socket(loc):
+    """A plain white wall socket with a plug in it."""
+    x, y, z = loc
+    white = principled("socket_white", (0.85, 0.85, 0.83), 0.0, 0.3)
+    box("socket_plate", (0.08, 0.008, 0.08), (x, y - 0.004, z), white)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.019, depth=0.03, location=(x, y - 0.02, z),
+                                        rotation=(math.radians(90), 0, 0))
+    plug = bpy.context.object
+    plug.data.materials.append(principled("plug_black", (0.03, 0.03, 0.03), 0.0, 0.45))
+    bev = plug.modifiers.new("bevel", "BEVEL")
+    bev.width = 0.004
+    bev.segments = 3
+    bpy.ops.object.shade_smooth()
+
+
+def person(loc, yaw):
+    """Neutral 1.75 m scale figure, like an architect's mannequin:
+    primitives fused by a voxel remesh, then smoothed."""
+    parts = []
+
+    def ellipsoid(c, r):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=c)
+        o = bpy.context.object
+        o.scale = r
+        parts.append(o)
+
+    def limb(a, b, r0, r1=None):
+        r1 = r0 if r1 is None else r1
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=r0, radius2=r1, depth=d.length, location=(a + b) / 2)
+        o = bpy.context.object
+        o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+        parts.append(o)
+        ellipsoid(a, (r0, r0, r0))
+        ellipsoid(b, (r1, r1, r1))
+
+    ellipsoid((0, 0.01, 1.635), (0.078, 0.095, 0.112))      # head
+    limb((0, 0.015, 1.47), (0, 0.012, 1.56), 0.05)            # neck
+    ellipsoid((0, 0, 1.31), (0.165, 0.10, 0.17))              # chest
+    ellipsoid((0, 0.005, 1.12), (0.13, 0.085, 0.16))          # waist
+    ellipsoid((0, 0, 0.95), (0.16, 0.10, 0.11))               # hips
+    for sx in (-1, 1):
+        ellipsoid((sx * 0.18, 0, 1.405), (0.05, 0.05, 0.045))                 # shoulder
+        limb((sx * 0.205, 0, 1.40), (sx * 0.235, 0.015, 1.12), 0.048, 0.04)    # upper arm
+        limb((sx * 0.235, 0.015, 1.12), (sx * 0.25, -0.02, 0.87), 0.038, 0.03) # forearm
+        ellipsoid((sx * 0.252, -0.025, 0.80), (0.026, 0.045, 0.075))          # hand
+        limb((sx * 0.095, 0.0, 0.90), (sx * 0.10, 0.012, 0.49), 0.082, 0.058)  # thigh
+        limb((sx * 0.10, 0.012, 0.49), (sx * 0.105, 0.025, 0.085), 0.052, 0.036)  # shin
+        ellipsoid((sx * 0.107, -0.04, 0.04), (0.045, 0.12, 0.04))            # foot
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.join()
+    ob = bpy.context.object
+    ob.name = "figure"
+    rm = ob.modifiers.new("fuse", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = 0.008
+    sm = ob.modifiers.new("smooth", "SMOOTH")
+    sm.factor = 0.8
+    sm.iterations = 12
+    bpy.ops.object.shade_smooth()
+    ob.data.materials.clear()
+    ob.data.materials.append(principled("clay", (0.70, 0.69, 0.67), 0.0, 0.85))
+    pivot = bpy.data.objects.new("figure_pivot", None)
+    bpy.context.collection.objects.link(pivot)
+    ob.parent = pivot
+    pivot.location = loc
+    pivot.rotation_euler.z = yaw
+    return pivot
+
+
 # ---------------- shots ----------------
 EMIT = 26.0
 if shot in ("hero", "macro"):
@@ -339,6 +567,49 @@ elif shot == "wall":
     area("fill", (-1.2, -1.0, 1.4), (0, 0, 0), (1.2, 1.2), 40)
     scene.view_settings.exposure = -0.9
     camera((0.07, -0.78, 1.22), (0.0, 0.005, 0), 52, 8.0, (0, 0, 0), (1800, 1200))
+
+elif shot in ("upright", "hang"):
+    EMIT = 16.0
+    gap = 0.3 * MM
+    COLS, ROWS = 3, 4
+    before = set(bpy.data.objects)
+    for i in range(12):
+        r, c = divmod(i, COLS)
+        make_board(f"m{i + 1:02d}", ((c - (COLS - 1) / 2) * (W + gap), ((ROWS - 1) / 2 - r) * (H + gap), 0))
+    iw, ih = COLS * W + (COLS - 1) * gap + 0.6 * MM, ROWS * H + (ROWS - 1) * gap + 0.6 * MM
+    frame(iw, ih)
+    rig = calendar_rig(before)
+    ow, oh = iw + 2 * BORDER, ih + 2 * BORDER
+    WALL_Y = 0.03
+    room(WALL_Y)
+    if shot == "hang":
+        # hung flat on the wall, centre at 1.5 m, a few millimetres off the plaster
+        rig.rotation_euler = (math.radians(90), 0, 0)
+        rig.location = (0, WALL_Y - (FRAME_DEPTH - FRAME_UP) - 4 * MM, 1.50)
+        person((0.80, -0.30, 0), math.radians(-30))
+        # like the original's wall photos: the power cable runs down to a socket
+        cable([(0.10, WALL_Y - 0.010, 1.50 - oh / 2 + 0.03), (0.12, WALL_Y - 0.008, 1.0),
+               (0.22, WALL_Y - 0.006, 0.42), (0.26, WALL_Y - 0.012, 0.33)])
+        socket((0.26, WALL_Y, 0.30))
+        world(0.5, (0.85, 0.9, 1.0))
+        window_light()
+        scene.view_settings.exposure = -1.2
+        camera((-0.55, -4.1, 1.25), (0.38, 0.0, 1.0), 40, 8.0, (0.4, 0, 1.2), (1800, 1200))
+    else:
+        top = sideboard(WALL_Y)
+        lean = math.radians(9)
+        rig.rotation_euler = (math.radians(90) - lean, 0, 0)
+        bpy.context.view_layer.update()
+        # rest the bottom edge on the sideboard and the top against the wall
+        corners = [rig.matrix_world @ Vector((0, y, z)) for y in (-oh / 2, oh / 2)
+                   for z in (FRAME_UP, FRAME_UP - FRAME_DEPTH)]
+        rig.location.z += top - min(v.z for v in corners)
+        rig.location.y += WALL_Y - max(v.y for v in corners) - 1 * MM
+        decor(top)
+        world(0.5, (0.85, 0.9, 1.0))
+        window_light()
+        scene.view_settings.exposure = -1.2
+        camera((-0.85, -2.45, 1.30), (0.05, 0.0, 1.07), 42, 8.0, (0, -0.1, 1.1), (1800, 1200))
 
 bpy.ops.render.render(write_still=True)
 print("rendered", out)

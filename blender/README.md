@@ -15,6 +15,9 @@ with the Cycles renderer on the CPU.
   It also holds the board layout and the example habit data the other scripts share.
 - `scene.py` renders the boards in daylight,
   as one tile in a bamboo tray (`hero`), a close-up (`macro`) or the full year (`wall`, 3 × 4).
+  `hang` puts the framed year on a plaster wall at 1.5 m,
+  with a 1.75 m scale figure and the power cable running down to a socket;
+  `upright` stands it on a sideboard, leaning against the wall.
   Here the backlight is painted straight into the openings,
   so there is no light transport through the board.
 - `dark.py` renders a dark room with real light transport.
@@ -60,6 +63,8 @@ then optionally the sample count and a resolution scale (1.0 = 1800 × 1200):
 .venv/bin/python scene.py hero tex-oct hero.png 96 0.84
 .venv/bin/python scene.py macro tex-oct macro.png 96 0.84
 .venv/bin/python scene.py wall tex-oct-year wall.png 96 0.84
+.venv/bin/python scene.py hang tex-oct-year hang.png 96 0.84
+.venv/bin/python scene.py upright tex-oct-year upright.png 96 0.84
 ```
 
 Dark-room renders also take the via fence (`0` or `1`)
