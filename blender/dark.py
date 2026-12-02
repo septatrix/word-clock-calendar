@@ -418,5 +418,12 @@ else:
     tgt = L(136, 68)
     camera((tgt.x - 0.07, tgt.y - 0.16, 0.17), tgt, 100, 5.6, tgt, (1800, 1200))
 
-bpy.ops.render.render(write_still=True)
-print("rendered", out)
+if os.environ.get("SAVE_BLEND"):
+    # save the built scene instead of rendering, with textures packed into the file
+    scene.name = os.environ.get("SCENE_NAME", scene.name)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"])
+    print("saved", os.environ["SAVE_BLEND"])
+else:
+    bpy.ops.render.render(write_still=True)
+    print("rendered", out)

@@ -5,6 +5,7 @@ usage: python compare.py <full texdir> <small texdir> <light texdir> <out.png> [
   texture dirs as made by: textures.py <dir> 20 10 oct | textures.py <dir> 20 10 oct proto | light.py <dir> 20 10
 """
 import math
+import os
 import sys
 
 import bpy
@@ -219,5 +220,12 @@ cd.dof.focus_distance = (co.location - Vector((0, -0.012, 0))).length
 scene.camera = co
 scene.render.resolution_x = int(2400 * scale)
 scene.render.resolution_y = int(1200 * scale)
-bpy.ops.render.render(write_still=True)
-print("rendered", out)
+if os.environ.get("SAVE_BLEND"):
+    # save the built scene instead of rendering, with textures packed into the file
+    scene.name = os.environ.get("SCENE_NAME", scene.name)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"])
+    print("saved", os.environ["SAVE_BLEND"])
+else:
+    bpy.ops.render.render(write_still=True)
+    print("rendered", out)

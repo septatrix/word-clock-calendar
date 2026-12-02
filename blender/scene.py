@@ -611,5 +611,12 @@ elif shot in ("upright", "hang"):
         scene.view_settings.exposure = -1.2
         camera((-0.85, -2.45, 1.30), (0.05, 0.0, 1.07), 42, 8.0, (0, -0.1, 1.1), (1800, 1200))
 
-bpy.ops.render.render(write_still=True)
-print("rendered", out)
+if os.environ.get("SAVE_BLEND"):
+    # save the built scene instead of rendering, with textures packed into the file
+    scene.name = os.environ.get("SCENE_NAME", scene.name)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"])
+    print("saved", os.environ["SAVE_BLEND"])
+else:
+    bpy.ops.render.render(write_still=True)
+    print("rendered", out)

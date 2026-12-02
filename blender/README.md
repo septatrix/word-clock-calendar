@@ -50,6 +50,9 @@ with the Cycles renderer on the CPU.
   and provides the same layout interface,
   so `proto.py` renders it with `light` as its last argument.
 - `sheet.py` puts the flat artwork of the three pad shapes side by side.
+- `build_blend.py` builds one `.blend` with every variant in every context as separate scenes,
+  textures packed in, for browsing and tweaking in Blender Desktop.
+  Each script also saves its scene instead of rendering when `SAVE_BLEND=<file.blend>` is set.
 - `fetch_fonts.py` downloads the Jost and Caveat typefaces (SIL Open Font License) into `fonts/`.
 
 ## Setup
@@ -153,3 +156,15 @@ and a black baffle in the gap halves that
 (`proto.py probe`).
 The light variant, with its 12 mm pitch and large windows,
 lets about 0.14 % reach each direct neighbour, or 0.05 % with a baffle.
+
+## One file for Blender Desktop
+
+```sh
+.venv/bin/python build_blend.py textures everyday-tiles.blend --make-textures
+```
+
+This writes 15 scenes (full, small and light variants: tray, close-up, year, wall, sideboard, dark,
+both board sides, and the three-version comparison) into one file of about 20 MB.
+Open it in Blender 5.3 or newer and switch scenes at the top right.
+The dark scenes use high bounce limits for the light transport,
+so set the viewport to Material Preview, or lower the bounces, before switching to Rendered.
