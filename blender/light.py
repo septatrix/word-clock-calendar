@@ -200,8 +200,11 @@ def make_bottom(out_prefix, S=20, SS=2):
             O.polygon([P(x, y) for x, y in octagon_pts(*cell_center(r, c), WIN + 0.4)], fill=255)
     fps = led_footprints()
     rows = sorted({round(y, 3) for *_, y in fps})
+    # LP5864: rows 0-1, 2-3 and 4-5 each share one scan line (3 of its 4), 14 of its 18 sinks
     for y in rows:
         R.line([P(GRID_X0, y), P(GRID_X0 + COLS * PITCH, y)], fill=255, width=int(0.3 * k))
+    for y0, y1 in zip(rows[0::2], rows[1::2]):
+        R.line([P(GRID_X0 - 1.2, y0), P(GRID_X0 - 1.2, y1)], fill=255, width=int(0.3 * k))
     for c in range(COLS):
         x = cell_center(0, c)[0] + 0.5
         R.line([P(x, rows[0] - 1.5), P(x, rows[-1] + 1.5)], fill=255, width=int(0.3 * k))
@@ -210,7 +213,7 @@ def make_bottom(out_prefix, S=20, SS=2):
             rect(C, x + sx * 0.5 - 0.25, y - 0.25, x + sx * 0.5 + 0.25, y + 0.25)
         K.rectangle([P(x - 1.1, y - 0.5), P(x + 1.1, y + 0.5)], outline=255, width=thin)
 
-    for (cx, cy, side), label in zip(IC_SITES, ("U1 IS31FL3731", "U2 TOUCH MCU")):
+    for (cx, cy, side), label in zip(IC_SITES, ("U1 LP5864", "U2 TOUCH MCU")):
         n = 7 if side < 4.5 else 8
         pitch = side * 0.8 / n
         for i in range(n):
