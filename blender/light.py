@@ -44,6 +44,9 @@ IC_SITES = [(20.0, 4.5, 4.0), (80.0, 4.5, 5.0)]   # LED driver, touch MCU (QFN, 
 PROBE_CELL = (2, 3)
 BAFFLE_APOTHEM = 3.9
 HAS_INK = True
+CELL = os.environ.get("CELL", "hex")        # hex (wide, pointed sides) or oct
+PAD = os.environ.get("PAD", "fr4")          # fr4: open window; gold: gold pad inside, light through a ring
+HALO = 0.45                                 # open ring around the gold pad (PAD=gold)
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
                "august", "september", "october", "november", "december"]
 
@@ -81,6 +84,14 @@ def led_footprints():
 
 
 def octagon_pts(cx, cy, a):
+    """Cell outline at 'apothem' a; offsets from WIN keep ring widths even. Hexagons are sized
+    so the outer ring (a = 5.05) stays inside the 12 mm pitch."""
+    if CELL == "hex":
+        off = a - WIN
+        h, w = 2.9 + off, 3.7 + off / math.cos(math.radians(30))
+        t = h * math.tan(math.radians(30))
+        return [(cx + w, cy), (cx + w - t, cy + h), (cx - w + t, cy + h),
+                (cx - w, cy), (cx - w + t, cy - h), (cx + w - t, cy - h)]
     rr = a / math.cos(math.radians(22.5))
     return [(cx + rr * math.cos(math.radians(22.5 + 45 * i)), cy + rr * math.sin(math.radians(22.5 + 45 * i)))
             for i in range(8)]
@@ -140,6 +151,11 @@ def make(year, month, days, out_prefix, S=20, SS=2):
                 col = WARM if lit else tuple(int(v * 0.12) for v in WARM)
                 handwrite(str(d), cx, cy - 0.3, f_hand)
             octo(E, cx, cy, WIN, col)
+            if PAD == "gold":
+                # gold pad inside the window: the light only shows in a thin ring around it
+                octo(G, cx, cy, WIN - HALO, 255)
+                octo(Wn, cx, cy, WIN - HALO, 0)
+                octo(E, cx, cy, WIN - HALO, (0, 0, 0))
 
     # dot clusters at the inner crossings
     for r in range(1, ROWS):
