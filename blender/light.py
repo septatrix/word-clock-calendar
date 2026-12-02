@@ -155,7 +155,19 @@ def make(year, month, days, out_prefix, S=20, SS=2):
     x0, y0, x1, y1 = FIELD
     G.rounded_rectangle([P(x0, y0), P(x1, y1)], radius=1.2 * k, fill=255)    # gold panel to write on
     handwrite(MONTH_NAMES[month - 1], (x0 + x1) / 2, (y0 + y1) / 2 + 0.2, f_hand_m, max_rot=2.5)
-    G.rounded_rectangle([P(5, 5), P(W_MM - 5, H_MM - 5)], radius=5 * k, outline=255, width=int(0.3 * k))
+    # corner ornaments instead of a border: an inverted-corner arc around each mounting hole,
+    # with a short line along each edge ending in a dot; keeps the margin by the pads clear
+    lw = int(0.3 * k)
+    for (hx, hy) in HOLES:
+        sx = 1 if hx < W_MM / 2 else -1
+        sy = 1 if hy < H_MM / 2 else -1
+        rr = 5.5
+        start = {(1, 1): 0, (-1, 1): 90, (-1, -1): 180, (1, -1): 270}[(sx, sy)]
+        G.arc([P(hx - rr, hy - rr), P(hx + rr, hy + rr)], start, start + 90, fill=255, width=lw)
+        G.line([P(hx + sx * rr, hy), P(hx + sx * (rr + 6), hy)], fill=255, width=lw)
+        G.line([P(hx, hy + sy * rr), P(hx, hy + sy * (rr + 6))], fill=255, width=lw)
+        circ(G, hx + sx * (rr + 6.8), hy, 0.45, 255)
+        circ(G, hx, hy + sy * (rr + 6.8), 0.45, 255)
     for (x, y) in HOLES:
         circ(G, x, y, 2.0, 255)
 
