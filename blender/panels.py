@@ -1,17 +1,25 @@
-"""Panel variants: one continuous front panel over twelve identical 7 x 6 LED modules.
+"""Panel variants: one continuous front panel over identical 7 x 6 LED modules (98 x 84 mm,
+14 mm pitch, fits 100 mm boards). The gaps between months are wider than a pitch, so modules
+never need to tile seamlessly.
 
-Each month sits on its own 98 x 84 mm module (7 x 6 cells at 14 mm pitch, fits 100 mm boards);
-the gaps between months stay wider than a pitch, so modules never need to tile seamlessly.
+Layouts (environment variable LAYOUT):
+  full   (default) two modules side by side per month: 14 columns, 13 used. That is the full
+         design's sliding 7-column window, so the numerals are fixed and can be engraved or painted.
+  light  one module per month: a plain 7 x 6 month grid with weekday letters. The 1st moves every
+         year, so the cells carry no numerals.
+
 The look comes from the front panel:
 
   smoked   black smoked acrylic over a 3D-printed baffle whose black top layer is a numeral stencil
   painted  clear acrylic, back-painted black, numerals, cell outlines and headers lasered out of the paint,
            over an opal diffuser and a baffle
   veneer   maple veneer over a white 3D-printed baffle, numerals and headers laser-engraved
-  pcbstack (exploded view of one module) thin veneer over a front PCB whose routed octagon cut-outs are
-           the baffle, with gold touch rings around them, over the LED PCB
+  pcbstack thin veneer over a front PCB whose routed octagon cut-outs are the baffle (gold touch rings
+           around them), over the LED PCB. SPACER (environment): none (1.6 mm cells), pcb (a second, dummy
+           front PCB: 3.2 mm) or printed (a 3D-printed 3 mm spacer grid under the PCB: 4.6 mm)
 
 usage: python panels.py <variant> <texdir> <out.png> <view: close|year|exploded> [samples] [scale]
+  texdir is per layout (the masks differ)
 """
 import calendar as cal
 import datetime as dt
@@ -32,10 +40,17 @@ scale = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0
 
 MM = 0.001
 YEAR, FOCUS = 2026, 10
-PITCH, COLS, ROWS = 14.0, 7, 6
-BLOCK_W, GRID_H, HEAD_H, GAP, MARGIN = 98.0, 84.0, 16.0, 14.0, 20.0
-PW = 2 * MARGIN + 3 * BLOCK_W + 2 * GAP                 # 362 mm
-PH = 2 * MARGIN + 4 * (HEAD_H + GRID_H) + 3 * GAP       # 482 mm
+LAYOUT = os.environ.get("LAYOUT", "full")
+SPACER = os.environ.get("SPACER", "none")
+PITCH, ROWS = 14.0, 6
+MOD_W = 98.0                                            # one 7 x 6 module
+if LAYOUT == "full":
+    COLS, USED, HEAD_H = 14, 13, 12.0                   # two modules, 13 columns used
+else:
+    COLS, USED, HEAD_H = 7, 7, 16.0
+BLOCK_W, GRID_H, GAP, MARGIN = COLS * PITCH, 84.0, 14.0, 20.0
+PW = 2 * MARGIN + 3 * BLOCK_W + 2 * GAP                 # full 656 mm, light 362 mm
+PH = 2 * MARGIN + 4 * (HEAD_H + GRID_H) + 3 * GAP       # full 466 mm, light 482 mm
 APO = 5.5                                               # octagon cell opening (apothem)
 BAFFLE = 6.0                                            # baffle depth
 S = 10                                                  # texture px per mm
@@ -55,8 +70,17 @@ def cell_center(m, r, c):
 
 
 def month_cells(m):
+    """(row, column, day) of every day of month m."""
     w = dt.date(YEAR, m, 1).isoweekday()
-    return [((d - 1 + w - 1) // 7, (d - 1 + w - 1) % 7, d) for d in range(1, cal.monthrange(YEAR, m)[1] + 1)]
+    n_days = cal.monthrange(YEAR, m)[1]
+    if LAYOUT == "full":     # fixed numbers 7r + c - 5; the month uses columns 7 - w .. 13 - w
+        return [(r, c, 7 * r + c - 5) for r in range(ROWS) for c in range(7 - w, 14 - w)
+                if 1 <= 7 * r + c - 5 <= n_days]
+    return [((d - 1 + w - 1) // 7, (d - 1 + w - 1) % 7, d) for d in range(1, n_days + 1)]
+
+
+def used_cells(m):
+    return [(r, c) for r in range(ROWS) for c in range(USED)]
 
 
 def W(x, y, z=0.0):
@@ -74,8 +98,8 @@ def octagon(cx, cy, a):
 def make_masks():
     os.makedirs(texdir, exist_ok=True)
     size = (int(PW * S), int(PH * S))
-    num, head, ring = (Image.new("L", size, 0) for _ in range(3))
-    N, Hd, R = ImageDraw.Draw(num), ImageDraw.Draw(head), ImageDraw.Draw(ring)
+    num, head, ring, cells = (Image.new("L", size, 0) for _ in range(4))
+    N, Hd, R, Cl = ImageDraw.Draw(num), ImageDraw.Draw(head), ImageDraw.Draw(ring), ImageDraw.Draw(cells)
     f_num = ImageFont.truetype(FONT, int(7.0 * S))
     f_month = ImageFont.truetype(FONT, int(6.0 * S))
     f_week = ImageFont.truetype(FONT, int(3.4 * S))
@@ -85,20 +109,32 @@ def make_masks():
 
     for m in range(1, 13):
         x0, y0 = block_origin(m)
-        Hd.text(P(x0 + BLOCK_W / 2, y0 + 5.0), MONTHS[m - 1], font=f_month, anchor="mm", fill=255)
-        for c, letter in enumerate("MTWTFSS"):
-            Hd.text(P(x0 + PITCH * (c + 0.5), y0 + 12.6), letter, font=f_week, anchor="mm", fill=255)
-        for r, c, d in month_cells(m):
-            cx, cy = cell_center(m, r, c)
-            N.text(P(cx, cy + 0.2), str(d), font=f_num, anchor="mm", fill=255)
-        for r in range(ROWS):
-            for c in range(COLS):
+        if LAYOUT == "full":
+            # fixed numerals on all 78 cells; positions that are never a day get a small dot
+            Hd.text(P(x0 + USED * PITCH / 2, y0 + 6.0), MONTHS[m - 1], font=f_month, anchor="mm", fill=255)
+            for r in range(ROWS):
+                for c in range(USED):
+                    cx, cy = cell_center(m, r, c)
+                    n = 7 * r + c - 5
+                    if 1 <= n <= 31:
+                        N.text(P(cx, cy + 0.2), str(n), font=f_num, anchor="mm", fill=255)
+                    else:
+                        N.ellipse([P(cx - 0.7, cy - 0.7), P(cx + 0.7, cy + 0.7)], fill=255)
+        else:
+            # light: weekday letters, no numerals (they would move every year)
+            Hd.text(P(x0 + BLOCK_W / 2, y0 + 5.0), MONTHS[m - 1], font=f_month, anchor="mm", fill=255)
+            for c, letter in enumerate("MTWTFSS"):
+                Hd.text(P(x0 + PITCH * (c + 0.5), y0 + 12.6), letter, font=f_week, anchor="mm", fill=255)
+        for r, c in used_cells(m):
+            if True:
                 cx, cy = cell_center(m, r, c)
                 R.polygon([P(*p) for p in octagon(cx, cy, APO)], fill=255)
+                Cl.polygon([P(*p) for p in octagon(cx, cy, APO)], fill=255)
                 R.polygon([P(*p) for p in octagon(cx, cy, APO - 0.45)], fill=0)
     num.save(f"{texdir}/numerals.png")
     head.save(f"{texdir}/headers.png")
     ring.save(f"{texdir}/rings.png")
+    cells.save(f"{texdir}/cells.png")
 
 
 # ---------------- scene helpers ----------------
@@ -272,8 +308,8 @@ def baffle(mat, months=range(1, 13), z0=0.0, depth=BAFFLE, apo=APO):
     rr = apo / math.cos(math.radians(22.5)) * MM
     rot = Matrix.Rotation(math.radians(22.5), 3, "Z")
     for m in months:
-        for r in range(ROWS):
-            for c in range(COLS):
+        for r, c in used_cells(m):
+            if True:
                 g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=rr, radius2=rr, depth=depth * 3 * MM)
                 bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=rot)
                 bmesh.ops.translate(bm, vec=W(*cell_center(m, r, c), z0 + depth / 2), verts=g["verts"])
@@ -331,11 +367,12 @@ def modules(z_mm=0.0):
     pcb = principled("module_mask", (0.01, 0.012, 0.012), 0.0, 0.35)
     for m in range(1, 13):
         x0, y0 = block_origin(m)
-        p = W(x0 + BLOCK_W / 2, y0 + HEAD_H + GRID_H / 2, z_mm - 0.8)
-        bpy.ops.mesh.primitive_cube_add(size=1, location=p)
-        o = bpy.context.object
-        o.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
-        o.data.materials.append(pcb)
+        for k in range(COLS // 7):                     # one or two modules per month
+            p = W(x0 + MOD_W * (k + 0.5), y0 + HEAD_H + GRID_H / 2, z_mm - 0.8)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=p)
+            o = bpy.context.object
+            o.scale = ((MOD_W - 0.4) * MM, GRID_H * MM, 1.6 * MM)
+            o.data.materials.append(pcb)
     slab("back_plate", z_mm - 6.0, 4.0, principled("back_plate", (0.03, 0.03, 0.03), 0.0, 0.8), uv=False)
 
 
@@ -386,8 +423,9 @@ def wall_and_light(level=1.0):
 # ---------------- variants ----------------
 def build(variant):
     modules()
-    leds(power=60000.0 * (0.07 if variant == "veneer" else 1.0))
+    leds(power=60000.0 * (0.07 if variant in ("veneer", "pcbstack") else 1.0))
     white = principled("pla_white", (0.85, 0.85, 0.83), 0.0, 0.7)
+    top_z = BAFFLE
     acrylic_front = bsdf((0.92, 0.92, 0.92), rough=0.02, transmission=1.0)
     frosted = bsdf((0.75, 0.75, 0.75), rough=0.55, transmission=0.3)
     if variant == "smoked":
@@ -410,8 +448,26 @@ def build(variant):
                                                    node("ShaderNodeBsdfTransparent")))
         slab("clear_acrylic", BAFFLE + 1.1, 3.0, (masked("acr", ["headers.png"], acrylic_front, acrylic_front),
                                                   masked("acr2", ["headers.png"], acrylic_front, acrylic_front)))
-    elif variant == "veneer":
-        baffle(white)
+    elif variant in ("veneer", "pcbstack"):
+        if variant == "veneer":
+            baffle(white)
+        else:
+            # routed cut-outs in a 1.6 mm front PCB are the cells; their walls are bare FR4,
+            # which is pale and lets some light through. A spacer adds depth below it.
+            fr4 = principled("fr4_wall", (0.55, 0.48, 0.28), 0.0, 0.6, **{"Transmission Weight": 0.25})
+            z = 0.0
+            if SPACER == "printed":
+                baffle(white, z0=0.0, depth=3.0)
+                z = 3.0
+            elif SPACER == "pcb":
+                baffle(fr4, z0=0.0, depth=1.6)
+                z = 1.6
+            baffle(fr4, z0=z, depth=1.6)
+            top_z = z + 1.6
+            # the front PCB's top: black mask (and the gold touch rings) everywhere but the cut-outs
+            panel_plane("front_pcb_top", top_z + 0.01, masked("pcb_top", ["cells.png"],
+                                                              bsdf((0.006, 0.007, 0.007), 0.3, coat=0.6),
+                                                              node("ShaderNodeBsdfTransparent")))
         m = bpy.data.materials.new("veneer")
         m.use_nodes = True
         nt = m.node_tree
@@ -432,16 +488,16 @@ def build(variant):
         nt.links.new(wood_veneer(nt.nodes), mix.inputs[1])
         nt.links.new(wood_veneer(nt.nodes, engraved=True), mix.inputs[2])
         nt.links.new(mix.outputs[0], o.inputs["Surface"])
-        panel_plane("veneer", BAFFLE + 0.05, m)
+        panel_plane("veneer", top_z + 0.05, m)
     # a slim oak frame around the panel
     oak = principled("oak", (0.42, 0.28, 0.16), 0.0, 0.5)
     t = 10.0
     for (cx, cy, w, h) in ((PW / 2, -t / 2, PW + 2 * t, t), (PW / 2, PH + t / 2, PW + 2 * t, t),
                            (-t / 2, PH / 2, t, PH), (PW + t / 2, PH / 2, t, PH)):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx, cy, BAFFLE / 2))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx, cy, top_z / 2))
         fr = bpy.context.object
-        fr.scale = (w * MM, h * MM, (BAFFLE + 18) * MM)
-        fr.location.z = (BAFFLE + 4.5 - (BAFFLE + 18) / 2) * MM
+        fr.scale = (w * MM, h * MM, (top_z + 18) * MM)
+        fr.location.z = (top_z + 4.5 - (top_z + 18) / 2) * MM
         fr.data.materials.append(oak)
 
 
@@ -450,17 +506,16 @@ def exploded():
     cut-outs and gold touch rings, LED PCB."""
     m = FOCUS
     x0, y0 = block_origin(m)
-    cx0, cy0 = x0 + BLOCK_W / 2, y0 + HEAD_H + GRID_H / 2
+    cx0, cy0 = x0 + MOD_W / 2, y0 + HEAD_H + GRID_H / 2   # one module
     mask = principled("mask", (0.006, 0.007, 0.007), 0.0, 0.25, **{"Coat Weight": 0.7})
     gold = principled("enig", (1.0, 0.77, 0.36), 1.0, 0.2)
     # LED PCB
     bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0, cy0, -0.8))
     o = bpy.context.object
-    o.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
+    o.scale = (MOD_W * MM, GRID_H * MM, 1.6 * MM)
     o.data.materials.append(mask)
-    days = T.example_days(YEAR)
     for r in range(ROWS):
-        for c in range(COLS):
+        for c in range(7):
             p = W(*cell_center(m, r, c), 0.35)
             bpy.ops.mesh.primitive_cube_add(size=1, location=p)
             ld = bpy.context.object
@@ -471,10 +526,36 @@ def exploded():
     ic.scale = (5 * MM, 5 * MM, 0.9 * MM)
     ic.data.materials.append(principled("ic", (0.02, 0.02, 0.02), 0.0, 0.4))
     # front PCB with routed cut-outs, lifted
-    lift1, lift2 = 22.0, 44.0
+    lift1, lift2 = (36.0, 58.0) if SPACER == "pcb" else (22.0, 44.0)
+    if SPACER == "pcb":
+        # the dummy spacer: a second, unpopulated front PCB
+        bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0, cy0, 16.0))
+        dp = bpy.context.object
+        dp.scale = (MOD_W * MM, GRID_H * MM, 1.6 * MM)
+        dp.data.materials.append(mask)
+        bm = bmesh.new()
+        for r in range(ROWS):
+            for c in range(7):
+                cx, cy = cell_center(m, r, c)
+                g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=APO / math.cos(math.radians(22.5)) * MM,
+                                          radius2=APO / math.cos(math.radians(22.5)) * MM, depth=6 * MM)
+                bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(22.5), 3, "Z"))
+                bmesh.ops.translate(bm, vec=W(cx, cy, 16.0), verts=g["verts"])
+        cm = bpy.data.meshes.new("cut2")
+        bm.to_mesh(cm)
+        bm.free()
+        c2 = bpy.data.objects.new("cut2", cm)
+        bpy.context.collection.objects.link(c2)
+        md2 = dp.modifiers.new("cut", "BOOLEAN")
+        md2.operation = "DIFFERENCE"
+        md2.solver = "EXACT"
+        md2.object = c2
+        bpy.context.view_layer.objects.active = dp
+        bpy.ops.object.modifier_apply(modifier="cut")
+        bpy.data.objects.remove(c2)
     bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0, cy0, lift1))
     fp = bpy.context.object
-    fp.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
+    fp.scale = (MOD_W * MM, GRID_H * MM, 1.6 * MM)
     fp.data.materials.append(mask)
     fp.data.materials.append(gold)
     bm = bmesh.new()
@@ -482,7 +563,7 @@ def exploded():
     cutters = bpy.data.meshes.new("cut")
     rings = []
     for r in range(ROWS):
-        for c in range(COLS):
+        for c in range(7):
             cx, cy = cell_center(m, r, c)
             g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=APO / math.cos(math.radians(22.5)) * MM,
                                       radius2=APO / math.cos(math.radians(22.5)) * MM, depth=6 * MM)
@@ -516,7 +597,7 @@ def exploded():
         bpy.context.collection.objects.link(ro)
         rm.materials.append(gold)
     # veneer on top, lifted further
-    xs, ys = (x0 - 4, x0 + BLOCK_W + 4), (y0 - 2, y0 + HEAD_H + GRID_H + 4)
+    xs, ys = (x0 - 4, x0 + MOD_W + 4), (y0 - 2, y0 + HEAD_H + GRID_H + 4)
     vm = bpy.data.materials.new("veneer")
     vm.use_nodes = True
     nt = vm.node_tree
@@ -564,7 +645,7 @@ def exploded():
     scene.world = w
     area("window", (0.9, -0.3, 0.9), W(cx0, cy0, 20), (1.0, 0.6), 120, (1, 0.97, 0.93))
     scene.view_settings.exposure = -0.9
-    tgt = W(cx0, cy0, 22)
+    tgt = W(cx0, cy0, lift1)
     camera((tgt.x - 0.20, tgt.y - 0.24, tgt.z + 0.17), tgt, 55, 8.0)
 
 
@@ -577,10 +658,13 @@ else:
     wall_and_light()
     if view == "close":
         x0, y0 = block_origin(FOCUS)
-        tgt = W(x0 + BLOCK_W / 2, y0 + 52, BAFFLE)
-        camera((tgt.x - 0.06, tgt.y - 0.17, 0.24), tgt, 50, 5.6)
+        bw = USED * PITCH
+        tgt = W(x0 + bw / 2, y0 + HEAD_H + 40, BAFFLE)
+        k = bw / 98.0 * 0.8 + 0.2
+        camera((tgt.x - 0.06 * k, tgt.y - 0.17 * k, 0.24 * k), tgt, 50, 5.6)
     else:
-        camera((0.12, -0.55, 0.95), (0.0, -0.005, 0.0), 40, 8.0)
+        k = PW / 362.0
+        camera((0.12 * k, -0.55 * k, 0.95 * k), (0.0, -0.005, 0.0), 52, 8.0)
 
 if os.environ.get("SAVE_BLEND"):
     scene.name = os.environ.get("SCENE_NAME", scene.name)
