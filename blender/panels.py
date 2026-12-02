@@ -1,0 +1,592 @@
+"""Panel variants: one continuous front panel over twelve identical 7 x 6 LED modules.
+
+Each month sits on its own 98 x 84 mm module (7 x 6 cells at 14 mm pitch, fits 100 mm boards);
+the gaps between months stay wider than a pitch, so modules never need to tile seamlessly.
+The look comes from the front panel:
+
+  smoked   black smoked acrylic over a 3D-printed baffle whose black top layer is a numeral stencil
+  painted  clear acrylic, back-painted black, numerals, cell outlines and headers lasered out of the paint,
+           over an opal diffuser and a baffle
+  veneer   maple veneer over a white 3D-printed baffle, numerals and headers laser-engraved
+  pcbstack (exploded view of one module) thin veneer over a front PCB whose routed octagon cut-outs are
+           the baffle, with gold touch rings around them, over the LED PCB
+
+usage: python panels.py <variant> <texdir> <out.png> <view: close|year|exploded> [samples] [scale]
+"""
+import calendar as cal
+import datetime as dt
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy  # noqa: E402
+import bmesh  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+import textures as T  # noqa: E402
+
+variant, texdir, out, view = sys.argv[1:5]
+samples = int(sys.argv[5]) if len(sys.argv) > 5 else 128
+scale = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0
+
+MM = 0.001
+YEAR, FOCUS = 2026, 10
+PITCH, COLS, ROWS = 14.0, 7, 6
+BLOCK_W, GRID_H, HEAD_H, GAP, MARGIN = 98.0, 84.0, 16.0, 14.0, 20.0
+PW = 2 * MARGIN + 3 * BLOCK_W + 2 * GAP                 # 362 mm
+PH = 2 * MARGIN + 4 * (HEAD_H + GRID_H) + 3 * GAP       # 482 mm
+APO = 5.5                                               # octagon cell opening (apothem)
+BAFFLE = 6.0                                            # baffle depth
+S = 10                                                  # texture px per mm
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Jost-400.ttf")
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+          "october", "november", "december"]
+
+
+def block_origin(m):
+    i = m - 1
+    return MARGIN + (i % 3) * (BLOCK_W + GAP), MARGIN + (i // 3) * (HEAD_H + GRID_H + GAP)
+
+
+def cell_center(m, r, c):
+    x0, y0 = block_origin(m)
+    return x0 + PITCH * (c + 0.5), y0 + HEAD_H + PITCH * (r + 0.5)
+
+
+def month_cells(m):
+    w = dt.date(YEAR, m, 1).isoweekday()
+    return [((d - 1 + w - 1) // 7, (d - 1 + w - 1) % 7, d) for d in range(1, cal.monthrange(YEAR, m)[1] + 1)]
+
+
+def W(x, y, z=0.0):
+    """Panel mm (origin top-left, y down) -> world metres."""
+    return Vector(((x - PW / 2) * MM, (PH / 2 - y) * MM, z * MM))
+
+
+def octagon(cx, cy, a):
+    rr = a / math.cos(math.radians(22.5))
+    return [(cx + rr * math.cos(math.radians(22.5 + 45 * i)), cy + rr * math.sin(math.radians(22.5 + 45 * i)))
+            for i in range(8)]
+
+
+# ---------------- artwork masks (whole panel) ----------------
+def make_masks():
+    os.makedirs(texdir, exist_ok=True)
+    size = (int(PW * S), int(PH * S))
+    num, head, ring = (Image.new("L", size, 0) for _ in range(3))
+    N, Hd, R = ImageDraw.Draw(num), ImageDraw.Draw(head), ImageDraw.Draw(ring)
+    f_num = ImageFont.truetype(FONT, int(7.0 * S))
+    f_month = ImageFont.truetype(FONT, int(6.0 * S))
+    f_week = ImageFont.truetype(FONT, int(3.4 * S))
+
+    def P(x, y):
+        return (x * S, y * S)
+
+    for m in range(1, 13):
+        x0, y0 = block_origin(m)
+        Hd.text(P(x0 + BLOCK_W / 2, y0 + 5.0), MONTHS[m - 1], font=f_month, anchor="mm", fill=255)
+        for c, letter in enumerate("MTWTFSS"):
+            Hd.text(P(x0 + PITCH * (c + 0.5), y0 + 12.6), letter, font=f_week, anchor="mm", fill=255)
+        for r, c, d in month_cells(m):
+            cx, cy = cell_center(m, r, c)
+            N.text(P(cx, cy + 0.2), str(d), font=f_num, anchor="mm", fill=255)
+        for r in range(ROWS):
+            for c in range(COLS):
+                cx, cy = cell_center(m, r, c)
+                R.polygon([P(*p) for p in octagon(cx, cy, APO)], fill=255)
+                R.polygon([P(*p) for p in octagon(cx, cy, APO - 0.45)], fill=0)
+    num.save(f"{texdir}/numerals.png")
+    head.save(f"{texdir}/headers.png")
+    ring.save(f"{texdir}/rings.png")
+
+
+# ---------------- scene helpers ----------------
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+c_ = scene.cycles
+c_.samples = samples
+c_.use_adaptive_sampling = True
+c_.use_denoising = True
+c_.max_bounces = 16
+c_.transmission_bounces = 12
+c_.transparent_max_bounces = 16
+scene.view_settings.view_transform = "AgX"
+try:
+    scene.view_settings.look = "AgX - Medium High Contrast"
+except Exception:
+    pass
+scene.render.filepath = out
+
+
+def principled(name, base, metallic=0.0, rough=0.5, **kw):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (*base, 1)
+    p.inputs["Metallic"].default_value = metallic
+    p.inputs["Roughness"].default_value = rough
+    for k, v in kw.items():
+        p.inputs[k].default_value = v
+    return m
+
+
+def masked(name, mask_files, a, b, invert=False):
+    """Mix shader b over a where any of the masks is white (planar UV over the whole panel)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    n, ln = nt.nodes, nt.links
+    n.clear()
+    o = n.new("ShaderNodeOutputMaterial")
+    fac = None
+    for f in mask_files:
+        t = n.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(f"{texdir}/{f}")
+        t.image.colorspace_settings.name = "Non-Color"
+        if fac is None:
+            fac = t.outputs["Color"]
+        else:
+            mx = n.new("ShaderNodeMath")
+            mx.operation = "MAXIMUM"
+            ln.new(fac, mx.inputs[0])
+            ln.new(t.outputs["Color"], mx.inputs[1])
+            fac = mx.outputs[0]
+    if invert:
+        inv = n.new("ShaderNodeMath")
+        inv.operation = "SUBTRACT"
+        inv.inputs[0].default_value = 1.0
+        ln.new(fac, inv.inputs[1])
+        fac = inv.outputs[0]
+    sa, sb = a(n), b(n)
+    mix = n.new("ShaderNodeMixShader")
+    ln.new(fac, mix.inputs["Fac"])
+    ln.new(sa, mix.inputs[1])
+    ln.new(sb, mix.inputs[2])
+    ln.new(mix.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def bsdf(base, rough=0.5, metal=0.0, transmission=0.0, coat=0.0, ior=1.49):
+    def make(n):
+        p = n.new("ShaderNodeBsdfPrincipled")
+        p.inputs["Base Color"].default_value = (*base, 1)
+        p.inputs["Roughness"].default_value = rough
+        p.inputs["Metallic"].default_value = metal
+        p.inputs["Transmission Weight"].default_value = transmission
+        p.inputs["Coat Weight"].default_value = coat
+        p.inputs["IOR"].default_value = ior
+        return p.outputs[0]
+    return make
+
+
+def node(kind, **inputs):
+    def make(n):
+        x = n.new(kind)
+        for k, v in inputs.items():
+            x.inputs[k].default_value = v
+        return x.outputs[0]
+    return make
+
+
+def wood_veneer(n, engraved=False):
+    """Maple veneer: a fine-grained diffuse face that lets light through (translucent)."""
+    ln = n.id_data.links
+    tc = n.new("ShaderNodeTexCoord")
+    mp = n.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1, 10, 1)
+    ln.new(tc.outputs["Object"], mp.inputs["Vector"])
+    wave = n.new("ShaderNodeTexWave")
+    wave.inputs["Scale"].default_value = 260
+    wave.inputs["Distortion"].default_value = 3
+    wave.inputs["Detail"].default_value = 6
+    ln.new(mp.outputs["Vector"], wave.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    if engraved:
+        ramp.color_ramp.elements[0].color = (0.10, 0.05, 0.025, 1)
+        ramp.color_ramp.elements[1].color = (0.16, 0.08, 0.04, 1)
+    else:
+        ramp.color_ramp.elements[0].color = (0.62, 0.44, 0.26, 1)
+        ramp.color_ramp.elements[1].color = (0.78, 0.60, 0.40, 1)
+    ln.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    dif = n.new("ShaderNodeBsdfPrincipled")
+    dif.inputs["Roughness"].default_value = 0.55
+    ln.new(ramp.outputs["Color"], dif.inputs["Base Color"])
+    tr = n.new("ShaderNodeBsdfTranslucent")
+    tr.inputs["Color"].default_value = (0.9, 0.55, 0.25, 1) if not engraved else (0.05, 0.025, 0.012, 1)
+    mix = n.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = 0.25 if not engraved else 0.04     # 0.6 mm maple passes ~20 %
+    ln.new(dif.outputs[0], mix.inputs[1])
+    ln.new(tr.outputs[0], mix.inputs[2])
+    return mix.outputs[0]
+
+
+def panel_plane(name, z_mm, mat):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    bmesh.ops.scale(bm, vec=(PW * MM, PH * MM, 1), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    uv = me.uv_layers.new(name="UV")
+    for loop in me.loops:
+        co = me.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = (co.x / (PW * MM) + 0.5, co.y / (PH * MM) + 0.5)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    ob.location.z = z_mm * MM
+    me.materials.append(mat)
+    return ob
+
+
+def slab(name, z0_mm, t_mm, mats, uv=True):
+    """Box over the whole panel; mats = (top, rest) or a single material."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(PW * MM, PH * MM, t_mm * MM), verts=bm.verts)
+    if isinstance(mats, tuple):
+        for f in bm.faces:
+            f.material_index = 0 if f.normal.z > 0.9 else 1
+    bm.to_mesh(me)
+    bm.free()
+    if uv:
+        lay = me.uv_layers.new(name="UV")
+        for loop in me.loops:
+            co = me.vertices[loop.vertex_index].co
+            lay.data[loop.index].uv = (co.x / (PW * MM) + 0.5, co.y / (PH * MM) + 0.5)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    ob.location.z = (z0_mm + t_mm / 2) * MM
+    for mt in (mats if isinstance(mats, tuple) else (mats,)):
+        me.materials.append(mt)
+    return ob
+
+
+def baffle(mat, months=range(1, 13), z0=0.0, depth=BAFFLE, apo=APO):
+    """3D-printed grid: a slab with an octagonal shaft over every cell."""
+    ob = slab("baffle", z0, depth, mat, uv=False)
+    hm = bpy.data.meshes.new("shafts")
+    bm = bmesh.new()
+    rr = apo / math.cos(math.radians(22.5)) * MM
+    rot = Matrix.Rotation(math.radians(22.5), 3, "Z")
+    for m in months:
+        for r in range(ROWS):
+            for c in range(COLS):
+                g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=rr, radius2=rr, depth=depth * 3 * MM)
+                bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=rot)
+                bmesh.ops.translate(bm, vec=W(*cell_center(m, r, c), z0 + depth / 2), verts=g["verts"])
+    bm.to_mesh(hm)
+    bm.free()
+    ho = bpy.data.objects.new("shafts", hm)
+    bpy.context.collection.objects.link(ho)
+    md = ob.modifiers.new("cut", "BOOLEAN")
+    md.operation = "DIFFERENCE"
+    md.solver = "EXACT"
+    md.object = ho
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.modifier_apply(modifier="cut")
+    bpy.data.objects.remove(ho)
+    return ob
+
+
+led_mats = {}
+
+
+def leds(z_mm=0.0, power=60000.0):
+    """RGB LEDs (2 x 2 mm, chainable) on the module boards: logged days in their colour,
+    other days of the month dim warm, today white, cells outside the month off."""
+    days = T.example_days(YEAR)
+    for m in range(1, 13):
+        for r, c, d in month_cells(m):
+            b = days.get((m, d))
+            if dt.date(YEAR, m, d) == T.TODAY:
+                rgb, rel = (255, 250, 240), 0.8
+            elif b is not None:
+                rgb, rel = T.BRUSHES[b], 1.0
+            else:
+                rgb, rel = (255, 200, 140), 0.03 if dt.date(YEAR, m, d) < T.TODAY else 0.015
+            key = (rgb, rel)
+            if key not in led_mats:
+                mt = bpy.data.materials.new("led")
+                mt.use_nodes = True
+                nt = mt.node_tree
+                nt.nodes.clear()
+                o = nt.nodes.new("ShaderNodeOutputMaterial")
+                e = nt.nodes.new("ShaderNodeEmission")
+                e.inputs["Color"].default_value = (*[(v / 255) ** 2.2 for v in rgb], 1)
+                e.inputs["Strength"].default_value = power * rel
+                nt.links.new(e.outputs[0], o.inputs["Surface"])
+                led_mats[key] = mt
+            p = W(*cell_center(m, r, c), z_mm + 0.35)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=p)
+            o = bpy.context.object
+            o.scale = (2.0 * MM, 2.0 * MM, 0.7 * MM)
+            o.data.materials.append(led_mats[key])
+
+
+def modules(z_mm=0.0):
+    """The twelve 98 x 84 mm LED modules (black mask) on a dark back plate."""
+    pcb = principled("module_mask", (0.01, 0.012, 0.012), 0.0, 0.35)
+    for m in range(1, 13):
+        x0, y0 = block_origin(m)
+        p = W(x0 + BLOCK_W / 2, y0 + HEAD_H + GRID_H / 2, z_mm - 0.8)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=p)
+        o = bpy.context.object
+        o.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
+        o.data.materials.append(pcb)
+    slab("back_plate", z_mm - 6.0, 4.0, principled("back_plate", (0.03, 0.03, 0.03), 0.0, 0.8), uv=False)
+
+
+def look_at(ob, target):
+    ob.rotation_euler = (Vector(target) - ob.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def area(name, loc, target, size, energy, color=(1.0, 0.85, 0.7)):
+    ld = bpy.data.lights.new(name, "AREA")
+    ld.shape = "RECTANGLE"
+    ld.size, ld.size_y = size
+    ld.energy = energy
+    ld.color = color
+    lo = bpy.data.objects.new(name, ld)
+    bpy.context.collection.objects.link(lo)
+    lo.location = loc
+    look_at(lo, target)
+    return lo
+
+
+def camera(loc, target, lens, fstop, res=(1800, 1200)):
+    cd = bpy.data.cameras.new("cam")
+    cd.lens = lens
+    cd.dof.use_dof = fstop > 0
+    cd.dof.aperture_fstop = max(fstop, 1)
+    cd.dof.focus_distance = (Vector(target) - Vector(loc)).length
+    co = bpy.data.objects.new("cam", cd)
+    bpy.context.collection.objects.link(co)
+    co.location = loc
+    look_at(co, target)
+    scene.camera = co
+    scene.render.resolution_x = int(res[0] * scale)
+    scene.render.resolution_y = int(res[1] * scale)
+
+
+def wall_and_light(level=1.0):
+    """The panel hangs on a wall (here: lies in the XY plane), evening light from one lamp."""
+    bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0, -7 * MM))
+    bpy.context.object.data.materials.append(principled("plaster", (0.55, 0.53, 0.50), 0.0, 0.9))
+    w = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.6, 0.75, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.03 * level
+    scene.world = w
+    area("lamp", (-0.9, 0.5, 0.8), (0, 0, 0), (0.5, 0.5), 18 * level)
+
+
+# ---------------- variants ----------------
+def build(variant):
+    modules()
+    leds(power=60000.0 * (0.07 if variant == "veneer" else 1.0))
+    white = principled("pla_white", (0.85, 0.85, 0.83), 0.0, 0.7)
+    acrylic_front = bsdf((0.92, 0.92, 0.92), rough=0.02, transmission=1.0)
+    frosted = bsdf((0.75, 0.75, 0.75), rough=0.55, transmission=0.3)
+    if variant == "smoked":
+        baffle(white)
+        # black stencil layer on top of the baffle: open only where the numerals are, with a diffuser film under it
+        panel_plane("diffuser", BAFFLE - 0.15, principled("diffuser", (0.9, 0.9, 0.9), 0.0, 0.6,
+                                                         **{"Transmission Weight": 0.85}))
+        panel_plane("stencil", BAFFLE, masked("stencil", ["numerals.png"], bsdf((0.012, 0.012, 0.012), 0.6),
+                                              node("ShaderNodeBsdfTransparent")))
+        smoke = bsdf((0.16, 0.16, 0.17), rough=0.02, transmission=1.0)
+        slab("smoked_acrylic", BAFFLE + 0.1, 3.0,
+             (masked("smoke_top", ["headers.png"], smoke, frosted), masked("smoke_side", ["headers.png"], smoke, smoke)))
+    elif variant == "painted":
+        baffle(white)
+        panel_plane("opal_diffuser", BAFFLE + 0.5, principled("opal", (0.92, 0.92, 0.9), 0.0, 0.5,
+                                                              **{"Transmission Weight": 0.8}))
+        # black paint on the back of clear acrylic, lasered away for numerals, cell outlines and headers
+        panel_plane("paint", BAFFLE + 1.05, masked("paint", ["numerals.png", "rings.png", "headers.png"],
+                                                   bsdf((0.008, 0.008, 0.009), 0.35),
+                                                   node("ShaderNodeBsdfTransparent")))
+        slab("clear_acrylic", BAFFLE + 1.1, 3.0, (masked("acr", ["headers.png"], acrylic_front, acrylic_front),
+                                                  masked("acr2", ["headers.png"], acrylic_front, acrylic_front)))
+    elif variant == "veneer":
+        baffle(white)
+        m = bpy.data.materials.new("veneer")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        o = nt.nodes.new("ShaderNodeOutputMaterial")
+        masks = []
+        for f in ("numerals.png", "headers.png"):
+            t = nt.nodes.new("ShaderNodeTexImage")
+            t.image = bpy.data.images.load(f"{texdir}/{f}")
+            t.image.colorspace_settings.name = "Non-Color"
+            masks.append(t)
+        mx = nt.nodes.new("ShaderNodeMath")
+        mx.operation = "MAXIMUM"
+        nt.links.new(masks[0].outputs["Color"], mx.inputs[0])
+        nt.links.new(masks[1].outputs["Color"], mx.inputs[1])
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(mx.outputs[0], mix.inputs["Fac"])
+        nt.links.new(wood_veneer(nt.nodes), mix.inputs[1])
+        nt.links.new(wood_veneer(nt.nodes, engraved=True), mix.inputs[2])
+        nt.links.new(mix.outputs[0], o.inputs["Surface"])
+        panel_plane("veneer", BAFFLE + 0.05, m)
+    # a slim oak frame around the panel
+    oak = principled("oak", (0.42, 0.28, 0.16), 0.0, 0.5)
+    t = 10.0
+    for (cx, cy, w, h) in ((PW / 2, -t / 2, PW + 2 * t, t), (PW / 2, PH + t / 2, PW + 2 * t, t),
+                           (-t / 2, PH / 2, t, PH), (PW + t / 2, PH / 2, t, PH)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx, cy, BAFFLE / 2))
+        fr = bpy.context.object
+        fr.scale = (w * MM, h * MM, (BAFFLE + 18) * MM)
+        fr.location.z = (BAFFLE + 4.5 - (BAFFLE + 18) / 2) * MM
+        fr.data.materials.append(oak)
+
+
+def exploded():
+    """One module of the two-PCB idea, pulled apart: veneer, front PCB with routed octagon
+    cut-outs and gold touch rings, LED PCB."""
+    m = FOCUS
+    x0, y0 = block_origin(m)
+    cx0, cy0 = x0 + BLOCK_W / 2, y0 + HEAD_H + GRID_H / 2
+    mask = principled("mask", (0.006, 0.007, 0.007), 0.0, 0.25, **{"Coat Weight": 0.7})
+    gold = principled("enig", (1.0, 0.77, 0.36), 1.0, 0.2)
+    # LED PCB
+    bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0, cy0, -0.8))
+    o = bpy.context.object
+    o.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
+    o.data.materials.append(mask)
+    days = T.example_days(YEAR)
+    for r in range(ROWS):
+        for c in range(COLS):
+            p = W(*cell_center(m, r, c), 0.35)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=p)
+            ld = bpy.context.object
+            ld.scale = (2 * MM, 2 * MM, 0.7 * MM)
+            ld.data.materials.append(principled("led", (0.95, 0.95, 0.93), 0.0, 0.3))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0 + 30, y0 + HEAD_H + GRID_H - 4, 0.45))
+    ic = bpy.context.object
+    ic.scale = (5 * MM, 5 * MM, 0.9 * MM)
+    ic.data.materials.append(principled("ic", (0.02, 0.02, 0.02), 0.0, 0.4))
+    # front PCB with routed cut-outs, lifted
+    lift1, lift2 = 22.0, 44.0
+    bpy.ops.mesh.primitive_cube_add(size=1, location=W(cx0, cy0, lift1))
+    fp = bpy.context.object
+    fp.scale = (BLOCK_W * MM, GRID_H * MM, 1.6 * MM)
+    fp.data.materials.append(mask)
+    fp.data.materials.append(gold)
+    bm = bmesh.new()
+    rot = Matrix.Rotation(math.radians(22.5), 3, "Z")
+    cutters = bpy.data.meshes.new("cut")
+    rings = []
+    for r in range(ROWS):
+        for c in range(COLS):
+            cx, cy = cell_center(m, r, c)
+            g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=APO / math.cos(math.radians(22.5)) * MM,
+                                      radius2=APO / math.cos(math.radians(22.5)) * MM, depth=6 * MM)
+            bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=rot)
+            bmesh.ops.translate(bm, vec=W(cx, cy, lift1), verts=g["verts"])
+            rings.append((cx, cy))
+    bm.to_mesh(cutters)
+    bm.free()
+    co = bpy.data.objects.new("cut", cutters)
+    bpy.context.collection.objects.link(co)
+    md = fp.modifiers.new("cut", "BOOLEAN")
+    md.operation = "DIFFERENCE"
+    md.solver = "EXACT"
+    md.object = co
+    bpy.context.view_layer.objects.active = fp
+    bpy.ops.object.modifier_apply(modifier="cut")
+    bpy.data.objects.remove(co)
+    # gold touch rings around each cut-out (thin octagonal ring meshes on the top)
+    for cx, cy in rings:
+        rm = bpy.data.meshes.new("ring")
+        bm = bmesh.new()
+        outer = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + 1.3)]
+        inner = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + 0.25)]
+        vo = [bm.verts.new(p) for p in outer]
+        vi = [bm.verts.new(p) for p in inner]
+        for i in range(8):
+            bm.faces.new((vo[i], vo[(i + 1) % 8], vi[(i + 1) % 8], vi[i]))
+        bm.to_mesh(rm)
+        bm.free()
+        ro = bpy.data.objects.new("ring", rm)
+        bpy.context.collection.objects.link(ro)
+        rm.materials.append(gold)
+    # veneer on top, lifted further
+    xs, ys = (x0 - 4, x0 + BLOCK_W + 4), (y0 - 2, y0 + HEAD_H + GRID_H + 4)
+    vm = bpy.data.materials.new("veneer")
+    vm.use_nodes = True
+    nt = vm.node_tree
+    nt.nodes.clear()
+    o2 = nt.nodes.new("ShaderNodeOutputMaterial")
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(f"{texdir}/numerals.png")
+    t.image.colorspace_settings.name = "Non-Color"
+    t2 = nt.nodes.new("ShaderNodeTexImage")
+    t2.image = bpy.data.images.load(f"{texdir}/headers.png")
+    t2.image.colorspace_settings.name = "Non-Color"
+    mx = nt.nodes.new("ShaderNodeMath")
+    mx.operation = "MAXIMUM"
+    nt.links.new(t.outputs["Color"], mx.inputs[0])
+    nt.links.new(t2.outputs["Color"], mx.inputs[1])
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(mx.outputs[0], mix.inputs["Fac"])
+    nt.links.new(wood_veneer(nt.nodes), mix.inputs[1])
+    nt.links.new(wood_veneer(nt.nodes, engraved=True), mix.inputs[2])
+    nt.links.new(mix.outputs[0], o2.inputs["Surface"])
+    me = bpy.data.meshes.new("veneer")
+    bm = bmesh.new()
+    a, b2 = W(xs[0], ys[0], lift2), W(xs[1], ys[1], lift2)
+    vs = [bm.verts.new((a.x, a.y, a.z)), bm.verts.new((b2.x, a.y, a.z)), bm.verts.new((b2.x, b2.y, a.z)),
+          bm.verts.new((a.x, b2.y, a.z))]
+    bm.faces.new(vs)
+    bm.to_mesh(me)
+    bm.free()
+    uv = me.uv_layers.new(name="UV")
+    for loop in me.loops:
+        co_ = me.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = (co_.x / (PW * MM) + 0.5, co_.y / (PH * MM) + 0.5)
+    vo_ = bpy.data.objects.new("veneer", me)
+    bpy.context.collection.objects.link(vo_)
+    me.materials.append(vm)
+    sol = vo_.modifiers.new("thick", "SOLIDIFY")
+    sol.thickness = 0.6 * MM
+    # desk and daylight
+    bpy.ops.mesh.primitive_plane_add(size=3, location=(0, 0, -1.7 * MM))
+    bpy.context.object.data.materials.append(principled("desk", (0.52, 0.53, 0.52), 0.0, 0.7))
+    w = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.92, 0.92, 0.94, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
+    scene.world = w
+    area("window", (0.9, -0.3, 0.9), W(cx0, cy0, 20), (1.0, 0.6), 120, (1, 0.97, 0.93))
+    scene.view_settings.exposure = -0.9
+    tgt = W(cx0, cy0, 22)
+    camera((tgt.x - 0.20, tgt.y - 0.24, tgt.z + 0.17), tgt, 55, 8.0)
+
+
+if not os.path.exists(f"{texdir}/numerals.png"):
+    make_masks()
+if view == "exploded":
+    exploded()
+else:
+    build(variant)
+    wall_and_light()
+    if view == "close":
+        x0, y0 = block_origin(FOCUS)
+        tgt = W(x0 + BLOCK_W / 2, y0 + 52, BAFFLE)
+        camera((tgt.x - 0.06, tgt.y - 0.17, 0.24), tgt, 50, 5.6)
+    else:
+        camera((0.12, -0.55, 0.95), (0.0, -0.005, 0.0), 40, 8.0)
+
+if os.environ.get("SAVE_BLEND"):
+    scene.name = os.environ.get("SCENE_NAME", scene.name)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"])
+    print("saved", os.environ["SAVE_BLEND"])
+else:
+    bpy.ops.render.render(write_still=True)
+    print("rendered", out)
