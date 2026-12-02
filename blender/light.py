@@ -48,9 +48,9 @@ CELL = os.environ.get("CELL", "hex")        # hex (wide, pointed sides) or oct
 PAD = os.environ.get("PAD", "fr4")          # fr4: open window; gold: gold pad inside, light through a ring
 HALO = 0.7                                  # open ring around the gold pad (PAD=gold)
 if PAD == "gold":
-    # rings thin out going outward, alternating light and gold: 0.9 halo, 0.7 gold,
-    # 0.5 band, 0.3 gold (mm)
-    HALO, RING, OUTER = 0.9, (3.4, 4.1), (4.6, 4.9)
+    # fine rings that thin out going outward, alternating light and gold:
+    # 0.6 halo, 0.45 gold, 0.35 band, 0.25 gold (mm); all above 2-layer design rules
+    HALO, RING, OUTER = 0.6, (3.4, 3.85), (4.2, 4.45)
 OUTER_GLOW = os.environ.get("OUTER_GLOW", "1") == "1"   # PAD=gold: the band between the gold rings is open and lit too
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
                "august", "september", "october", "november", "december"]
@@ -121,7 +121,7 @@ def make(year, month, days, out_prefix, S=20, SS=2):
         dr.ellipse([(cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k], fill=fill)
 
     f_week = ImageFont.truetype(FONT_DIR + "Jost-400.ttf", int(3.6 * k))
-    f_hand = ImageFont.truetype(FONT_DIR + "Caveat-500.ttf", int((5.4 if PAD == "gold" else 6.4) * k))
+    f_hand = ImageFont.truetype(FONT_DIR + "Caveat-500.ttf", int((5.9 if PAD == "gold" else 6.4) * k))
     f_hand_m = ImageFont.truetype(FONT_DIR + "Caveat-500.ttf", int(7.4 * k))
     rnd = random.Random(year * 100 + month)
 
