@@ -47,7 +47,7 @@ HAS_INK = True
 CELL = os.environ.get("CELL", "hex")        # hex (wide, pointed sides) or oct
 PAD = os.environ.get("PAD", "fr4")          # fr4: open window; gold: gold pad inside, light through a ring
 HALO = 0.7                                  # open ring around the gold pad (PAD=gold)
-OUTER_GLOW = os.environ.get("OUTER_GLOW", "1") == "1"   # PAD=gold: the outer hairline ring is open and lit too
+OUTER_GLOW = os.environ.get("OUTER_GLOW", "1") == "1"   # PAD=gold: the band between the gold rings is open and lit too
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
                "august", "september", "october", "november", "december"]
 
@@ -158,17 +158,14 @@ def make(year, month, days, out_prefix, S=20, SS=2):
                 octo(Wn, cx, cy, WIN - HALO, 0)
                 octo(E, cx, cy, WIN - HALO, (0, 0, 0))
                 if OUTER_GLOW:
-                    # the outer hairline ring becomes an open, backlit ring as well
-                    octo(G, cx, cy, OUTER[1], 0)               # no copper in the outer ring
-                    octo(G, cx, cy, RING[1], 255)              # restore the touch ring and the pad
-                    octo(G, cx, cy, RING[0], 0)
-                    octo(G, cx, cy, WIN - HALO, 255)
-                    octo(Wn, cx, cy, OUTER[1], 255)            # open outer ring + open halo
-                    octo(Wn, cx, cy, OUTER[0], 0)
+                    # the band between the gold touch ring and the outer gold ring is left open (no
+                    # copper, no mask), so it glows too; both gold rings stay
+                    octo(Wn, cx, cy, OUTER[0], 255)
+                    octo(Wn, cx, cy, RING[1], 0)
                     octo(Wn, cx, cy, WIN, 255)
                     octo(Wn, cx, cy, WIN - HALO, 0)
-                    octo(E, cx, cy, OUTER[1], col)             # both rings carry the backlight
-                    octo(E, cx, cy, OUTER[0], (0, 0, 0))
+                    octo(E, cx, cy, OUTER[0], col)
+                    octo(E, cx, cy, RING[1], (0, 0, 0))
                     octo(E, cx, cy, WIN, col)
                     octo(E, cx, cy, WIN - HALO, (0, 0, 0))
 
