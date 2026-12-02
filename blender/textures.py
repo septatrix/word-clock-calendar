@@ -33,7 +33,7 @@ BRUSHES = [(0x21, 0xE6, 0xC1), (0x4F, 0x7D, 0xFF), (0xFF, 0x3F, 0xD2), (0xFF, 0x
 IDLE = (60, 54, 44)
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 TODAY = dt.date(2026, 12, 1)
-SHAPE = "circle"  # circle | hex | oct
+SHAPE = "hex"  # hex (default, like the original) | oct | circle
 
 # 100 x 100 mm prototype: the same layout scaled to 41 %, with artwork simplified so every
 # feature stays above cheap 2-layer design rules, and single-colour warm-white LEDs.

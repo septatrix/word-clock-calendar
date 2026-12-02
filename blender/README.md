@@ -75,8 +75,8 @@ and the pad shape (`circle`, `hex` or `oct`).
 Use about 20 px/mm for single-tile shots and 7 px/mm for the full year.
 
 ```sh
-.venv/bin/python textures.py tex-oct 20 10 oct
-.venv/bin/python textures.py tex-oct-year 7 all oct
+.venv/bin/python textures.py tex-oct 20 10 hex
+.venv/bin/python textures.py tex-oct-year 7 all hex
 ```
 
 Daylight renders take the shot, the texture directory, the output file,
@@ -97,7 +97,7 @@ and also writes the bottom-side artwork (`bottom_matA.png`).
 samples, scale, the finish (`enig` or `hasl`), the gap in mm and the baffle (`0` or `1`):
 
 ```sh
-.venv/bin/python textures.py tex-proto 20 10 oct proto
+.venv/bin/python textures.py tex-proto 20 10 hex proto
 .venv/bin/python proto.py pair tex-proto pair.png 96 0.84 hasl
 .venv/bin/python proto.py stack tex-proto stack.png 96 0.84 enig
 .venv/bin/python proto.py dark tex-proto dark.png 160 0.84 enig 2.0

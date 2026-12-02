@@ -13,7 +13,7 @@ The look comes from the front panel:
   smoked   black smoked acrylic over a 3D-printed baffle whose black top layer is a numeral stencil
   painted  clear acrylic, back-painted black, numerals, cell outlines and headers lasered out of the paint,
            over an opal diffuser and a baffle
-  veneer   maple veneer over a white 3D-printed baffle, numerals and headers laser-engraved
+  veneer   walnut veneer over a white 3D-printed baffle, numerals and headers engraved and gold-filled
   pcbstack thin veneer over a front PCB whose routed octagon cut-outs are the baffle (gold touch rings
            around them), over the LED PCB. SPACER (environment): none (1.6 mm cells), pcb (a second, dummy
            front PCB: 3.2 mm) or printed (a 3D-printed 3 mm spacer grid under the PCB: 4.6 mm)
@@ -51,7 +51,8 @@ else:
 BLOCK_W, GRID_H, GAP, MARGIN = COLS * PITCH, 84.0, 14.0, 20.0
 PW = 2 * MARGIN + 3 * BLOCK_W + 2 * GAP                 # full 656 mm, light 362 mm
 PH = 2 * MARGIN + 4 * (HEAD_H + GRID_H) + 3 * GAP       # full 466 mm, light 482 mm
-APO = 5.5                                               # octagon cell opening (apothem)
+APO = 5.5                                               # cell opening (half height for octagons)
+CELL = os.environ.get("CELL", "hex")                    # hex (wide, pointed sides, like the original) or oct
 BAFFLE = 6.0                                            # baffle depth
 S = 10                                                  # texture px per mm
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Jost-400.ttf")
@@ -89,9 +90,30 @@ def W(x, y, z=0.0):
 
 
 def octagon(cx, cy, a):
+    """Cell outline at 'apothem' a (CELL decides the shape; offsets from APO keep wall widths even)."""
+    if CELL == "hex":
+        off = a - APO
+        h = 4.75 + off                                  # wide hexagon: 12.2 x 9.5 mm at APO
+        w = 6.1 + off / math.cos(math.radians(30))
+        t = h * math.tan(math.radians(30))
+        return [(cx + w, cy), (cx + w - t, cy + h), (cx - w + t, cy + h),
+                (cx - w, cy), (cx - w + t, cy - h), (cx + w - t, cy - h)]
     rr = a / math.cos(math.radians(22.5))
     return [(cx + rr * math.cos(math.radians(22.5 + 45 * i)), cy + rr * math.sin(math.radians(22.5 + 45 * i)))
             for i in range(8)]
+
+
+def add_prism(bm, pts_mm, z0_mm, z1_mm):
+    """Closed prism over a cell outline (panel mm), for boolean cutters."""
+    bot = [bm.verts.new(W(x, y, z0_mm)) for x, y in pts_mm]
+    top = [bm.verts.new(W(x, y, z1_mm)) for x, y in pts_mm]
+    n = len(pts_mm)
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    for i in range(n):
+        bm.faces.new((bot[i], bot[(i + 1) % n], top[(i + 1) % n], top[i]))
+    # panel y points down, so the winding flips in world space: make the normals point outward
+    bmesh.ops.recalc_face_normals(bm, faces=list({f for v in bot + top for f in v.link_faces}))
 
 
 # ---------------- artwork masks (whole panel) ----------------
@@ -227,33 +249,88 @@ def node(kind, **inputs):
 
 
 def wood_veneer(n, engraved=False):
-    """Maple veneer: a fine-grained diffuse face that lets light through (translucent)."""
+    """Walnut veneer under a satin lacquer: flowing, irregular grain with fine pores along it,
+    and a little light let through. engraved=True gives the gold-filled engraving instead."""
     ln = n.id_data.links
-    tc = n.new("ShaderNodeTexCoord")
-    mp = n.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1, 10, 1)
-    ln.new(tc.outputs["Object"], mp.inputs["Vector"])
-    wave = n.new("ShaderNodeTexWave")
-    wave.inputs["Scale"].default_value = 260
-    wave.inputs["Distortion"].default_value = 3
-    wave.inputs["Detail"].default_value = 6
-    ln.new(mp.outputs["Vector"], wave.inputs["Vector"])
-    ramp = n.new("ShaderNodeValToRGB")
     if engraved:
-        ramp.color_ramp.elements[0].color = (0.10, 0.05, 0.025, 1)
-        ramp.color_ramp.elements[1].color = (0.16, 0.08, 0.04, 1)
-    else:
-        ramp.color_ramp.elements[0].color = (0.62, 0.44, 0.26, 1)
-        ramp.color_ramp.elements[1].color = (0.78, 0.60, 0.40, 1)
-    ln.new(wave.outputs["Fac"], ramp.inputs["Fac"])
-    dif = n.new("ShaderNodeBsdfPrincipled")
-    dif.inputs["Roughness"].default_value = 0.55
-    ln.new(ramp.outputs["Color"], dif.inputs["Base Color"])
+        g = n.new("ShaderNodeBsdfPrincipled")
+        g.inputs["Base Color"].default_value = (1.0, 0.76, 0.36, 1)
+        g.inputs["Metallic"].default_value = 1.0
+        g.inputs["Roughness"].default_value = 0.3
+        return g.outputs[0]
+    tc = n.new("ShaderNodeTexCoord")
+    # gentle large-scale waviness so the grain lines are not straight
+    warp = n.new("ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value = 2.5
+    warp.inputs["Detail"].default_value = 2.0
+    ln.new(tc.outputs["Object"], warp.inputs["Vector"])
+    warp_amt = n.new("ShaderNodeVectorMath")
+    warp_amt.operation = "SCALE"
+    warp_amt.inputs["Scale"].default_value = 0.012
+    ln.new(warp.outputs["Color"], warp_amt.inputs[0])
+    vec = n.new("ShaderNodeVectorMath")
+    vec.operation = "ADD"
+    ln.new(tc.outputs["Object"], vec.inputs[0])
+    ln.new(warp_amt.outputs[0], vec.inputs[1])
+    # grain lines run along X: bands across Y with uneven spacing
+    grain = n.new("ShaderNodeTexWave")
+    grain.wave_type = "BANDS"
+    grain.bands_direction = "Y"
+    grain.wave_profile = "SIN"
+    grain.inputs["Scale"].default_value = 110
+    grain.inputs["Distortion"].default_value = 2.5
+    grain.inputs["Detail"].default_value = 3
+    grain.inputs["Detail Scale"].default_value = 1.2
+    ln.new(vec.outputs[0], grain.inputs["Vector"])
+    # fine pores: noise stretched along the grain
+    pmap = n.new("ShaderNodeMapping")
+    pmap.inputs["Scale"].default_value = (20, 900, 20)
+    ln.new(tc.outputs["Object"], pmap.inputs["Vector"])
+    pores = n.new("ShaderNodeTexNoise")
+    pores.inputs["Scale"].default_value = 1.0
+    pores.inputs["Detail"].default_value = 2.0
+    ln.new(pmap.outputs["Vector"], pores.inputs["Vector"])
+    # broad lighter and darker streaks, like the figure in a sliced veneer leaf
+    streak_map = n.new("ShaderNodeMapping")
+    streak_map.inputs["Scale"].default_value = (2.0, 45, 2.0)
+    ln.new(vec.outputs[0], streak_map.inputs["Vector"])
+    streak = n.new("ShaderNodeTexNoise")
+    streak.inputs["Scale"].default_value = 1.0
+    streak.inputs["Detail"].default_value = 6.0
+    streak.inputs["Roughness"].default_value = 0.6
+    ln.new(streak_map.outputs["Vector"], streak.inputs["Vector"])
+    blend = n.new("ShaderNodeMix")
+    blend.data_type = "FLOAT"
+    blend.inputs["Factor"].default_value = 0.72                  # mostly irregular streaks, fine lines on top
+    ln.new(grain.outputs["Fac"], blend.inputs[2])
+    ln.new(streak.outputs["Fac"], blend.inputs[3])
+    ramp = n.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, (0.030, 0.014, 0.007, 1)
+    els[1].position, els[1].color = 1.0, (0.17, 0.085, 0.040, 1)
+    mid = els.new(0.55)
+    mid.color = (0.085, 0.040, 0.019, 1)
+    ln.new(blend.outputs[0], ramp.inputs["Fac"])
+    pore_dark = n.new("ShaderNodeMix")
+    pore_dark.data_type = "RGBA"
+    pore_dark.blend_type = "MULTIPLY"
+    ln.new(pores.outputs["Fac"], pore_dark.inputs["Factor"])
+    ln.new(ramp.outputs["Color"], pore_dark.inputs[6])
+    pore_dark.inputs[7].default_value = (0.55, 0.5, 0.45, 1)
+    wood = n.new("ShaderNodeBsdfPrincipled")
+    wood.inputs["Roughness"].default_value = 0.45
+    wood.inputs["Coat Weight"].default_value = 0.7
+    wood.inputs["Coat Roughness"].default_value = 0.12
+    ln.new(pore_dark.outputs[2], wood.inputs["Base Color"])
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    ln.new(pores.outputs["Fac"], bump.inputs["Height"])
+    ln.new(bump.outputs["Normal"], wood.inputs["Normal"])
     tr = n.new("ShaderNodeBsdfTranslucent")
-    tr.inputs["Color"].default_value = (0.9, 0.55, 0.25, 1) if not engraved else (0.05, 0.025, 0.012, 1)
+    tr.inputs["Color"].default_value = (0.75, 0.32, 0.10, 1)    # light comes through warm and reddish
     mix = n.new("ShaderNodeMixShader")
-    mix.inputs["Fac"].default_value = 0.25 if not engraved else 0.04     # 0.6 mm maple passes ~20 %
-    ln.new(dif.outputs[0], mix.inputs[1])
+    mix.inputs["Fac"].default_value = 0.2                        # 0.6 mm walnut passes much less than maple
+    ln.new(wood.outputs[0], mix.inputs[1])
     ln.new(tr.outputs[0], mix.inputs[2])
     return mix.outputs[0]
 
@@ -305,14 +382,9 @@ def baffle(mat, months=range(1, 13), z0=0.0, depth=BAFFLE, apo=APO):
     ob = slab("baffle", z0, depth, mat, uv=False)
     hm = bpy.data.meshes.new("shafts")
     bm = bmesh.new()
-    rr = apo / math.cos(math.radians(22.5)) * MM
-    rot = Matrix.Rotation(math.radians(22.5), 3, "Z")
     for m in months:
         for r, c in used_cells(m):
-            if True:
-                g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=rr, radius2=rr, depth=depth * 3 * MM)
-                bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=rot)
-                bmesh.ops.translate(bm, vec=W(*cell_center(m, r, c), z0 + depth / 2), verts=g["verts"])
+            add_prism(bm, octagon(*cell_center(m, r, c), apo), z0 - depth, z0 + 2 * depth)
     bm.to_mesh(hm)
     bm.free()
     ho = bpy.data.objects.new("shafts", hm)
@@ -423,7 +495,7 @@ def wall_and_light(level=1.0):
 # ---------------- variants ----------------
 def build(variant):
     modules()
-    leds(power=60000.0 * (0.07 if variant in ("veneer", "pcbstack") else 1.0))
+    leds(power=60000.0 * (0.09 if variant in ("veneer", "pcbstack") else 1.0))
     white = principled("pla_white", (0.85, 0.85, 0.83), 0.0, 0.7)
     top_z = BAFFLE
     acrylic_front = bsdf((0.92, 0.92, 0.92), rough=0.02, transmission=1.0)
@@ -490,7 +562,9 @@ def build(variant):
         nt.links.new(mix.outputs[0], o.inputs["Surface"])
         panel_plane("veneer", top_z + 0.05, m)
     # a slim oak frame around the panel
-    oak = principled("oak", (0.42, 0.28, 0.16), 0.0, 0.5)
+    oak = principled("frame_walnut" if variant in ("veneer", "pcbstack") else "oak",
+                     (0.09, 0.045, 0.022) if variant in ("veneer", "pcbstack") else (0.42, 0.28, 0.16), 0.0, 0.4,
+                     **{"Coat Weight": 0.5})
     t = 10.0
     for (cx, cy, w, h) in ((PW / 2, -t / 2, PW + 2 * t, t), (PW / 2, PH + t / 2, PW + 2 * t, t),
                            (-t / 2, PH / 2, t, PH), (PW + t / 2, PH / 2, t, PH)):
@@ -537,10 +611,7 @@ def exploded():
         for r in range(ROWS):
             for c in range(7):
                 cx, cy = cell_center(m, r, c)
-                g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=APO / math.cos(math.radians(22.5)) * MM,
-                                          radius2=APO / math.cos(math.radians(22.5)) * MM, depth=6 * MM)
-                bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(22.5), 3, "Z"))
-                bmesh.ops.translate(bm, vec=W(cx, cy, 16.0), verts=g["verts"])
+                add_prism(bm, octagon(cx, cy, APO), 13.0, 19.0)
         cm = bpy.data.meshes.new("cut2")
         bm.to_mesh(cm)
         bm.free()
@@ -565,10 +636,7 @@ def exploded():
     for r in range(ROWS):
         for c in range(7):
             cx, cy = cell_center(m, r, c)
-            g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=APO / math.cos(math.radians(22.5)) * MM,
-                                      radius2=APO / math.cos(math.radians(22.5)) * MM, depth=6 * MM)
-            bmesh.ops.rotate(bm, verts=g["verts"], cent=(0, 0, 0), matrix=rot)
-            bmesh.ops.translate(bm, vec=W(cx, cy, lift1), verts=g["verts"])
+            add_prism(bm, octagon(cx, cy, APO), lift1 - 3.0, lift1 + 3.0)
             rings.append((cx, cy))
     bm.to_mesh(cutters)
     bm.free()
@@ -585,12 +653,14 @@ def exploded():
     for cx, cy in rings:
         rm = bpy.data.meshes.new("ring")
         bm = bmesh.new()
-        outer = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + 1.3)]
-        inner = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + 0.25)]
+        grow = 0.6 if CELL == "hex" else 1.3            # keep neighbouring rings apart
+        outer = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + grow)]
+        inner = [W(x, y, lift1 + 0.81) for x, y in octagon(cx, cy, APO + 0.15)]
         vo = [bm.verts.new(p) for p in outer]
         vi = [bm.verts.new(p) for p in inner]
-        for i in range(8):
-            bm.faces.new((vo[i], vo[(i + 1) % 8], vi[(i + 1) % 8], vi[i]))
+        k = len(outer)
+        for i in range(k):
+            bm.faces.new((vo[i], vo[(i + 1) % k], vi[(i + 1) % k], vi[i]))
         bm.to_mesh(rm)
         bm.free()
         ro = bpy.data.objects.new("ring", rm)
