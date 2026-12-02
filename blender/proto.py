@@ -4,7 +4,7 @@ The board is the full tile scaled to 41 % (98 x 57 mm) so it gets the cheap prot
 One design is ordered once and both boards get the full parts list:
   front board: its pads face the viewer; its touch microcontroller reads them.
   back board:  the same board flipped top to bottom, 2 mm behind. Its single-colour 0402 LEDs
-               (driven by an IS31FL3731) face the front board. The LED footprints sit between
+               (driven by an LP5868) face the front board. The LED footprints sit between
                pad rows, so after the flip each LED is right behind a numeral, while on the
                front board the same footprints hide behind black mask.
 
@@ -262,7 +262,7 @@ def board(variant, loc, flip=False, top_emit=0.0, month=MONTH):
     zb = -TH / 2          # bottom face: everything here is under 1 mm, to fit the 2 mm gap
     for kind, *_, x, y in T.led_footprints():
         led_part(L(x, y), zb, rig)
-    for (x, y, side) in T.IC_SITES:                              # IS31FL3731, touch MCU (QFN)
+    for (x, y, side) in T.IC_SITES:                              # LED driver, touch MCU (QFN)
         p = L(x, y)
         box("qfn", (side * MM, side * MM, 0.9 * MM), (p.x, p.y, zb - 0.45 * MM), IC_BLACK, rig)
 

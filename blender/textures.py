@@ -58,7 +58,7 @@ def configure_proto():
 
 
 ROWS, COLS = 6, 13
-IC_SITES = [(34.0, 9.2, 4.0), (W_MM - 70, 9.2, 5.0)]   # LED driver, touch MCU (QFN, physical mm)
+IC_SITES = [(34.0, 9.2, 5.0), (W_MM - 70, 9.2, 5.0)]   # LP5868 (VQFN-40), touch MCU (QFN), physical mm
 PROBE_CELL = (2, 6)
 BAFFLE_APOTHEM = 4.6
 HAS_INK = False
@@ -374,7 +374,8 @@ def make_bottom(out_prefix, S=10, SS=2):
                     outline=255, width=thin)
         K.text(P(cx + side / 2 + 3.4, cy), label, font=f_small, anchor="lm", fill=255)
 
-    qfn(34, 9.2, 4.0 / PROTO_SCALE, 7, "U1 IS31FL3731")
+    # LP5868: day rows on scan lines 1-6 (13 sinks each), the 12 month LEDs on scan line 7
+    qfn(34, 9.2, 5.0 / PROTO_SCALE, 10, "U1 LP5868")
     qfn(W_MM - 70, 9.2, 5.0 / PROTO_SCALE, 8, "U2 TOUCH MCU")
     # power and I2C pads on the left edge, on the middle line: the flip maps them onto themselves
     labels = ("5V", "SDA", "SCL", "GND")
