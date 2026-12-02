@@ -49,9 +49,9 @@ PAD = os.environ.get("PAD", "fr4")          # fr4: open window; gold: gold pad i
 HALO = 0.7                                  # open ring around the gold pad (PAD=gold)
 if PAD == "gold":
     # fine rings that thin out going outward, alternating light (FR4) and gold, from the pad edge
-    # at 3.2 out to 5.05; all above 2-layer design rules (0.127 mm)
+    # at 3.2 out to 4.49, leaving a clear gap to the neighbours; all >= 0.15 mm (2-layer rule: 0.127)
     PAD_EDGE = 3.2
-    BANDS = [("fr4", 0.45), ("gold", 0.40), ("fr4", 0.33), ("gold", 0.27), ("fr4", 0.22), ("gold", 0.18)]
+    BANDS = [("fr4", 0.30), ("gold", 0.26), ("fr4", 0.22), ("gold", 0.19), ("fr4", 0.17), ("gold", 0.15)]
 OUTER_GLOW = os.environ.get("OUTER_GLOW", "1") == "1"   # PAD=gold: the band between the gold rings is open and lit too
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
                "august", "september", "october", "november", "december"]
@@ -165,7 +165,7 @@ def make(year, month, days, out_prefix, S=20, SS=2):
                 # redraw the whole cell as the gold pad plus alternating rings
                 outer = PAD_EDGE + sum(w for _, w in BANDS)
                 for dr, fill in ((G, 0), (Wn, 0), (E, (0, 0, 0))):
-                    octo(dr, cx, cy, outer + 0.05, fill)
+                    octo(dr, cx, cy, max(outer, OUTER[1]) + 0.05, fill)   # also the default outer ring
                 edges = [PAD_EDGE]
                 for _, w in BANDS:
                     edges.append(edges[-1] + w)
