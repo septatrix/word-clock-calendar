@@ -8,13 +8,15 @@ One design is ordered once and both boards get the full parts list:
                pad rows, so after the flip each LED is right behind a numeral, while on the
                front board the same footprints hide behind black mask.
 
-usage: python proto.py <shot> <texdir> <out> [samples] [scale] [finish] [gap_mm] [baffle 0|1]
+usage: python proto.py <shot> <texdir> <out> [samples] [scale] [finish] [gap_mm] [baffle 0|1] [layout]
   shot    pair   both boards side by side on a desk (A face up, B LED side up)
           stack  the assembled sandwich on a desk, lit, in daylight
           dark   the sandwich in a dark room, light transported through the air gap and FR4
           probe  one LED lit; prints how much light leaves the neighbouring cells
   texdir  textures made with: textures.py <texdir> <S> 10 oct proto
+          year   (light layout) the twelve tiles in a 3 x 4 bamboo frame on two feet
   finish  enig (gold) or hasl (silver)
+  layout  proto (scaled tile with copper numerals, textures.py) or light (7 x 6, light.py)
 """
 import calendar as cal
 import datetime as dt
@@ -26,7 +28,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
-import textures as T  # noqa: E402
+LAYOUT = sys.argv[9] if len(sys.argv) > 9 else "proto"
+if LAYOUT == "light":
+    import light as T  # noqa: E402
+else:
+    import textures as T  # noqa: E402
 
 shot, texdir, out = sys.argv[1], sys.argv[2], sys.argv[3]
 samples = int(sys.argv[4]) if len(sys.argv) > 4 else 128
@@ -154,6 +160,10 @@ def skin_material(name, matA, height, emit=None, emit_strength=0.0, transparent_
     m1 = mix(mask, metal, sep.outputs["Red"])
     m2 = mix(m1, window, sep.outputs["Green"])
     last = m2
+    if not bottom and T.HAS_INK:
+        # opaque marker ink written on the windows (blue channel); it also blocks the backlight
+        ink = bsdf((0.012, 0.012, 0.014), 0.0, 0.55)
+        last = mix(m2, ink, sep.outputs["Blue"])
     if bottom:
         silk = bsdf((0.85, 0.85, 0.82), 0.0, 0.6)
         last = mix(m2, silk, sep.outputs["Blue"])
@@ -209,7 +219,7 @@ def planar_uv(me, mirror=False):
         uv.data[loop.index].uv = ((co.x + W / 2) / W, (1 - v) if mirror else v)
 
 
-def board(variant, loc, flip=False, top_emit=0.0):
+def board(variant, loc, flip=False, top_emit=0.0, month=MONTH):
     """One prototype board with its fitted parts; flip=True turns it over about its vertical axis."""
     rig = bpy.data.objects.new(f"board_{variant}", None)
     bpy.context.collection.objects.link(rig)
@@ -223,8 +233,8 @@ def board(variant, loc, flip=False, top_emit=0.0):
     bm.free()
     ob = bpy.data.objects.new("pcb", me)
     bpy.context.collection.objects.link(ob)
-    top = skin_material("top", f"{texdir}/m{MONTH:02d}_matA.png", f"{texdir}/m{MONTH:02d}_height.png",
-                        f"{texdir}/m{MONTH:02d}_emit.png", top_emit)
+    top = skin_material("top", f"{texdir}/m{month:02d}_matA.png", f"{texdir}/m{month:02d}_height.png",
+                        f"{texdir}/m{month:02d}_emit.png", top_emit)
     bot = skin_material("bottom", f"{texdir}/bottom_matA.png", f"{texdir}/bottom_height.png", bottom=True)
     for mat in (top, FR4_EDGE, bot):
         me.materials.append(mat)
@@ -252,7 +262,7 @@ def board(variant, loc, flip=False, top_emit=0.0):
     zb = -TH / 2          # bottom face: everything here is under 1 mm, to fit the 2 mm gap
     for kind, *_, x, y in T.led_footprints():
         led_part(L(x, y), zb, rig)
-    for (x, y, side) in ((34, 9.2, 4.0), (T.W_MM - 70, 9.2, 5.0)):   # IS31FL3731, touch MCU (QFN)
+    for (x, y, side) in T.IC_SITES:                              # IS31FL3731, touch MCU (QFN)
         p = L(x, y)
         box("qfn", (side * MM, side * MM, 0.9 * MM), (p.x, p.y, zb - 0.45 * MM), IC_BLACK, rig)
 
@@ -428,9 +438,8 @@ def transport_stack(lit_cells, month_led=True, led_power=1500.0):
     for (r, cc, rel) in lit_cells:
         cx, cy = T.cell_center(r, cc)
         emitter(L(cx, cy), z_back, led_power * rel)
-    if month_led:
-        span = 13 * T.PITCH / 12
-        emitter(L(T.GRID_X0 + (MONTH - 0.5) * span, T.MONTH_Y + 2.2), z_back, led_power * 0.6)
+    if month_led and T.month_led(MONTH) is not None:
+        emitter(L(*T.month_led(MONTH)), z_back, led_power * 0.6)
     if BAFFLE:
         # 1 mm thick black baffle in the gap with an octagonal hole under each pad
         me = bpy.data.meshes.new("baffle")
@@ -445,10 +454,10 @@ def transport_stack(lit_cells, month_led=True, led_power=1500.0):
         me.materials.append(principled("baffle_black", (0.01, 0.01, 0.01), 0.0, 0.8))
         hm = bpy.data.meshes.new("holes")
         bh = bmesh.new()
-        for r in range(6):
-            for cc in range(13):
+        for r in range(T.ROWS):
+            for cc in range(T.COLS):
                 cx, cy = T.cell_center(r, cc)
-                a = 4.6 * K * MM
+                a = T.BAFFLE_APOTHEM * K * MM
                 g = bmesh.ops.create_cone(bh, cap_ends=True, segments=8, radius1=a / math.cos(math.radians(22.5)),
                                           radius2=a / math.cos(math.radians(22.5)), depth=GAP * 3)
                 bmesh.ops.rotate(bh, verts=g["verts"], cent=(0, 0, 0),
@@ -469,25 +478,62 @@ def transport_stack(lit_cells, month_led=True, led_power=1500.0):
 
 def month_lit_cells():
     days = T.example_days(YEAR)
-    w = T.iso_wd(YEAR, MONTH, 1)
-    first, last = 7 - w, 13 - w
-    length = cal.monthrange(YEAR, MONTH)[1]
     cells = []
-    for r in range(6):
-        for cc in range(13):
-            n = 7 * r + cc - 5
-            if first <= cc <= last and 1 <= n <= length:
-                lit = (MONTH, n) in days or dt.date(YEAR, MONTH, n) == T.TODAY
-                cells.append((r, cc, 1.0 if lit else 0.012))     # idle days: dim PWM level
+    for r, cc, n in T.month_cells(YEAR, MONTH):
+        lit = (MONTH, n) in days or dt.date(YEAR, MONTH, n) == T.TODAY
+        cells.append((r, cc, 1.0 if lit else 0.012))     # idle days: dim PWM level
     return cells
 
 
+def bamboo():
+    m = bpy.data.materials.new("bamboo")
+    m.use_nodes = True
+    nt = m.node_tree
+    n, ln = nt.nodes, nt.links
+    p = n["Principled BSDF"]
+    p.inputs["Roughness"].default_value = 0.48
+    p.inputs["Coat Weight"].default_value = 0.25
+    tc = n.new("ShaderNodeTexCoord")
+    strips = n.new("ShaderNodeTexWave")
+    strips.wave_type = "BANDS"
+    strips.bands_direction = "X"
+    strips.inputs["Scale"].default_value = 120
+    strips.inputs["Distortion"].default_value = 2.0
+    ln.new(tc.outputs["Object"], strips.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.36, 0.19, 0.07, 1)
+    ramp.color_ramp.elements[1].color = (0.66, 0.43, 0.19, 1)
+    ln.new(strips.outputs["Fac"], ramp.inputs["Fac"])
+    ln.new(ramp.outputs["Color"], p.inputs["Base Color"])
+    return m
+
+
+def mug(loc):
+    """A plain ceramic mug for scale (82 mm across, 95 mm tall)."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=0.041, depth=0.095, location=(loc[0], loc[1], 0.0475))
+    body = bpy.context.object
+    sol = body.modifiers.new("wall", "SOLIDIFY")
+    sol.thickness = 0.004
+    bev = body.modifiers.new("bevel", "BEVEL")
+    bev.width = 0.002
+    bev.segments = 3
+    bpy.ops.object.shade_smooth()
+    glaze = principled("glaze", (0.78, 0.80, 0.78), 0.0, 0.25)
+    body.data.materials.append(glaze)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.024, minor_radius=0.006, location=(loc[0] + 0.043, loc[1], 0.05),
+                                     rotation=(math.radians(90), 0, 0))
+    bpy.context.object.data.materials.append(glaze)
+    bpy.ops.object.shade_smooth()
+
+
 # ---------------- shots ----------------
+EMIT = 70.0 if LAYOUT == "proto" else 12.0
+SPREAD = W / 2 + 0.007                     # half a board plus a gap
 if shot == "pair":
-    board("A", (-0.056, 0.0, TH / 2 + 0.9 * MM))                # resting on its parts
-    b = board("B", (0.056, 0.006, TH / 2), flip=True)           # LED side up
+    board("A", (-SPREAD, 0.0, TH / 2 + 0.9 * MM))               # resting on its parts
+    b = board("B", (SPREAD, 0.006, TH / 2), flip=True)          # LED side up
     b.rotation_euler.z = math.radians(-4)
-    coin((0.0, -0.052, 1.15 * MM))
+    coin((0.0, -H / 2 - 0.022, 1.15 * MM))
     desk(0.0)
     daylight()
     scene.view_settings.exposure = -1.2
@@ -495,9 +541,10 @@ if shot == "pair":
     win = bpy.data.objects["window"]          # keep the window out of the silver's mirror direction
     win.location = (0.65, -0.05, 0.5)
     look_at(win, (0, 0, 0))
-    camera((0.03, -0.25, 0.22), (0.0, 0.0, 0.0), 50, 5.6, (0, 0, 0), (1800, 1200))
+    d = SPREAD / 0.056
+    camera((0.03 * d, -0.25 * d, 0.22 * d), (0.0, -0.01 * (d - 1), 0.0), 50, 5.6, (0, 0, 0), (1800, 1200))
 elif shot == "stack":
-    board("A", (0, 0, 0), top_emit=70.0)
+    board("A", (0, 0, 0), top_emit=EMIT)
     zb = -TH - GAP - TH / 2
     board("B", (0, 0, zb), flip=True)
     screws_and_spacers(TH / 2, -TH / 2, GAP)
@@ -505,10 +552,11 @@ elif shot == "stack":
     for o in bpy.data.objects:
         if o.parent is None and o.type in ("MESH", "EMPTY"):
             o.location.z += lift
-    coin((0.052, -0.048, 1.15 * MM))
+    coin((W / 2 + 0.003, -H / 2 + 0.0, 1.15 * MM))
     desk(0.0)
     daylight()
-    camera((-0.10, -0.15, 0.11), (0.005, 0.0, lift - 0.01), 60, 6.3, (0, -0.005, lift), (1800, 1200))
+    d = max(W / 0.098, H / 0.059 * 0.62)
+    camera((-0.10 * d, -0.15 * d, 0.11 * d), (0.005, 0.0, lift - 0.01), 60, 6.3, (0, -0.005, lift), (1800, 1200))
 elif shot == "dark":
     transport_stack(month_lit_cells())
     screws_and_spacers(0.0, -TH, GAP)
@@ -516,9 +564,43 @@ elif shot == "dark":
     bpy.context.object.data.materials.append(principled("desk_dark", (0.25, 0.2, 0.15), 0.0, 0.6))
     world(0.003, (0.5, 0.55, 0.7))
     area("lamp", (-0.5, 0.45, 0.4), (0, 0, 0), (0.3, 0.3), 0.35, (1.0, 0.78, 0.55))
-    camera((-0.075, -0.11, 0.085), (0.004, 0.003, -0.004), 60, 5.6, (0, -0.003, 0), (1800, 1200))
+    d = max(W / 0.098, H / 0.059 * 0.62)
+    camera((-0.075 * d, -0.11 * d, 0.085 * d), (0.004, 0.003, -0.004), 60, 5.6, (0, -0.003, 0), (1800, 1200))
+elif shot == "year":
+    # the twelve tiles in a 3 x 4 bamboo frame, standing on two bamboo feet like the original
+    gap, cols, rows, B, D = 0.5 * MM, 3, 4, 12 * MM, 22 * MM
+    before = set(bpy.data.objects)
+    for i in range(12):
+        r, cc = divmod(i, cols)
+        board("A", ((cc - 1) * (W + gap), (1.5 - r) * (H + gap), 0), top_emit=EMIT, month=i + 1)
+    iw, ih = cols * W + (cols - 1) * gap, rows * H + (rows - 1) * gap
+    BAM = bamboo()
+    zc = TH / 2 + 1.0 * MM - D / 2
+    box("ft", (iw + 2 * B, B, D), (0, ih / 2 + B / 2, zc), BAM)
+    box("fb", (iw + 2 * B, B, D), (0, -ih / 2 - B / 2, zc), BAM)
+    box("fl", (B, ih, D), (-iw / 2 - B / 2, 0, zc), BAM)
+    box("fr", (B, ih, D), (iw / 2 + B / 2, 0, zc), BAM)
+    box("back", (iw, ih, 4 * MM), (0, 0, zc - D / 2 + 2 * MM), BAM)
+    rig = bpy.data.objects.new("calendar", None)
+    bpy.context.collection.objects.link(rig)
+    for o in bpy.data.objects:
+        if o not in before and o is not rig and o.parent is None:
+            o.parent = rig
+    oh = ih + 2 * B
+    rig.rotation_euler.x = math.radians(90)
+    rig.location = (0, 0, oh / 2 + 10 * MM)
+    for x in (-0.11, 0.11):                       # feet, slotted to hold the frame upright
+        box("foot", (0.05, 0.07, 0.02), (x, 0.0, 0.01), BAM)
+    mug((0.27, -0.06))
+    desk(0.0)
+    world(0.5)
+    area("window", (-1.2, -0.9, 1.2), (0, 0, 0.25), (1.2, 1.2), 160)
+    area("fill", (1.2, -1.4, 0.8), (0, 0, 0.25), (1.0, 1.0), 25)
+    bpy.data.objects["fill"].visible_glossy = False
+    scene.view_settings.exposure = -1.3
+    camera((-0.42, -1.05, 0.42), (0.03, 0.0, 0.25), 50, 8.0, (0, 0, 0.25), (1800, 1200))
 elif shot == "probe":
-    PC = (2, 6)
+    PC = T.PROBE_CELL
     transport_stack([(*PC, 1.0)], month_led=False)
     world(0.0)
     cd = bpy.data.cameras.new("cam")
@@ -552,7 +634,8 @@ elif shot == "probe":
         row = []
         for dc in (-2, -1, 0, 1, 2):
             ccx, ccy = T.cell_center(PC[0] + dr, PC[1] + dc)
-            sel = win & (np.abs(xs[None, :] - ccx) < 8) & (np.abs(ys[:, None] - ccy) < 8)
+            half = T.PITCH / 2
+            sel = win & (np.abs(xs[None, :] - ccx) < half) & (np.abs(ys[:, None] - ccy) < half)
             row.append(float(px[sel].sum()))
         rows.append(row)
     own = rows[1][2]

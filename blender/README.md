@@ -41,8 +41,16 @@ with the Cycles renderer on the CPU.
   Modes: `pair` (both sides on a desk), `stack` (assembled, daylight),
   `dark` (light transported through the gap and the front board)
   and `probe` (bleed into neighbouring cells, with an optional baffle in the gap).
+- `light.py` is the light variant:
+  a plain 7 × 6 month grid on one 100 × 100 mm board, no copper numerals.
+  Each day is an open FR4 window ringed by a gold touch electrode;
+  numbers and the month are written with an opaque marker
+  and wipe off with isopropanol for the next year.
+  It uses the same two-board flip as the prototype
+  and provides the same layout interface,
+  so `proto.py` renders it with `light` as its last argument.
 - `sheet.py` puts the flat artwork of the three pad shapes side by side.
-- `fetch_fonts.py` downloads the Jost typeface (SIL Open Font License) into `fonts/`.
+- `fetch_fonts.py` downloads the Jost and Caveat typefaces (SIL Open Font License) into `fonts/`.
 
 ## Setup
 
@@ -93,6 +101,16 @@ samples, scale, the finish (`enig` or `hasl`), the gap in mm and the baffle (`0`
 .venv/bin/python proto.py probe tex-proto probe.exr 256 1 enig 2.0 1
 ```
 
+The light variant writes its own textures (all twelve months and the bottom side)
+and adds a `year` shot: the twelve tiles in a 3 × 4 bamboo frame on two feet.
+
+```sh
+.venv/bin/python light.py tex-light 20 all
+.venv/bin/python proto.py stack tex-light stack.png 96 0.84 enig 2.0 0 light
+.venv/bin/python proto.py year tex-light year.png 96 0.84 enig 2.0 0 light
+.venv/bin/python proto.py dark tex-light dark.png 160 0.84 enig 2.0 0 light
+```
+
 Dark-room renders also take the via fence (`0` or `1`)
 and, after samples and scale,
 the FR4 scattering and absorption coefficients per metre.
@@ -133,3 +151,5 @@ With each LED behind its numeral and a 2 mm gap,
 about 0.4–0.5 % reaches each direct neighbour,
 and a black baffle in the gap halves that
 (`proto.py probe`).
+The light variant, with its 12 mm pitch and large windows,
+lets about 0.14 % reach each direct neighbour, or 0.05 % with a baffle.

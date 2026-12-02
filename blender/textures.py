@@ -57,6 +57,32 @@ def configure_proto():
     HOLES = [(5.0, 5.0), (W_MM - 5.0, 5.0), (5.0, H_MM - 5.0), (W_MM - 5.0, H_MM - 5.0)]
 
 
+ROWS, COLS = 6, 13
+IC_SITES = [(34.0, 9.2, 4.0), (W_MM - 70, 9.2, 5.0)]   # LED driver, touch MCU (QFN, physical mm)
+PROBE_CELL = (2, 6)
+BAFFLE_APOTHEM = 4.6
+HAS_INK = False
+
+
+def month_cells(year, month):
+    """(row, column, day) for every day of the month inside its sliding 7-column window."""
+    w = iso_wd(year, month, 1)
+    length = cal.monthrange(year, month)[1]
+    out = []
+    for r in range(ROWS):
+        for c in range(7 - w, 14 - w):
+            n = 7 * r + c - 5
+            if 1 <= n <= length:
+                out.append((r, c, n))
+    return out
+
+
+def month_led(month):
+    """Position of the LED behind the month bar, top view (before any flip)."""
+    span = 13 * PITCH / 12
+    return GRID_X0 + (month - 0.5) * span, MONTH_Y + 2.2
+
+
 def led_footprints():
     """(x, y) of every LED footprint on the board, in layout mm (top view).
     After the top-to-bottom flip, footprint y becomes H_MM - y."""
