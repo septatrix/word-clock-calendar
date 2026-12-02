@@ -48,9 +48,10 @@ CELL = os.environ.get("CELL", "hex")        # hex (wide, pointed sides) or oct
 PAD = os.environ.get("PAD", "fr4")          # fr4: open window; gold: gold pad inside, light through a ring
 HALO = 0.7                                  # open ring around the gold pad (PAD=gold)
 if PAD == "gold":
-    # fine rings that thin out going outward, alternating light and gold:
-    # 0.6 halo, 0.45 gold, 0.35 band, 0.25 gold (mm); all above 2-layer design rules
-    HALO, RING, OUTER = 0.6, (3.4, 3.85), (4.2, 4.45)
+    # fine rings that thin out going outward, alternating light (FR4) and gold, from the pad edge
+    # at 3.2 out to 5.05; all above 2-layer design rules (0.127 mm)
+    PAD_EDGE = 3.2
+    BANDS = [("fr4", 0.45), ("gold", 0.40), ("fr4", 0.33), ("gold", 0.27), ("fr4", 0.22), ("gold", 0.18)]
 OUTER_GLOW = os.environ.get("OUTER_GLOW", "1") == "1"   # PAD=gold: the band between the gold rings is open and lit too
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
                "august", "september", "october", "november", "december"]
@@ -161,17 +162,23 @@ def make(year, month, days, out_prefix, S=20, SS=2):
                 octo(G, cx, cy, WIN - HALO, 255)
                 octo(Wn, cx, cy, WIN - HALO, 0)
                 octo(E, cx, cy, WIN - HALO, (0, 0, 0))
-                if OUTER_GLOW:
-                    # the band between the gold touch ring and the outer gold ring is left open (no
-                    # copper, no mask), so it glows too; both gold rings stay
-                    octo(Wn, cx, cy, OUTER[0], 255)
-                    octo(Wn, cx, cy, RING[1], 0)
-                    octo(Wn, cx, cy, WIN, 255)
-                    octo(Wn, cx, cy, WIN - HALO, 0)
-                    octo(E, cx, cy, OUTER[0], col)
-                    octo(E, cx, cy, RING[1], (0, 0, 0))
-                    octo(E, cx, cy, WIN, col)
-                    octo(E, cx, cy, WIN - HALO, (0, 0, 0))
+                # redraw the whole cell as the gold pad plus alternating rings
+                outer = PAD_EDGE + sum(w for _, w in BANDS)
+                for dr, fill in ((G, 0), (Wn, 0), (E, (0, 0, 0))):
+                    octo(dr, cx, cy, outer + 0.05, fill)
+                edges = [PAD_EDGE]
+                for _, w in BANDS:
+                    edges.append(edges[-1] + w)
+                for (kind, _), a0, a1 in reversed(list(zip(BANDS, edges[:-1], edges[1:]))):
+                    if kind == "gold":
+                        octo(G, cx, cy, a1, 255)
+                        octo(G, cx, cy, a0, 0)
+                    else:
+                        octo(Wn, cx, cy, a1, 255)
+                        octo(Wn, cx, cy, a0, 0)
+                        octo(E, cx, cy, a1, col)
+                        octo(E, cx, cy, a0, (0, 0, 0))
+                octo(G, cx, cy, PAD_EDGE, 255)
 
     # dot clusters at the inner crossings
     for r in range(1, ROWS):
