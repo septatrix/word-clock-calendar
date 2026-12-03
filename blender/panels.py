@@ -736,6 +736,35 @@ else:
         k = PW / 362.0
         camera((0.12 * k, -0.55 * k, 0.95 * k), (0.0, -0.005, 0.0), 52, 8.0)
 
+if view.startswith("ortho"):
+    # straight-down views of the focus month for the web 3D viewer:
+    # ortho_day = flat daylight surface (LEDs off), ortho_led = only the LED glow
+    for o in list(bpy.data.objects):
+        if o.type in ("CAMERA", "LIGHT"):
+            bpy.data.objects.remove(o)
+    x0, y0 = block_origin(FOCUS)
+    bw, bh = USED * PITCH + 16, HEAD_H + GRID_H + 14
+    cd = bpy.data.cameras.new("ortho")
+    cd.type = "ORTHO"
+    cd.ortho_scale = bw * MM
+    co = bpy.data.objects.new("ortho", cd)
+    bpy.context.collection.objects.link(co)
+    co.location = W(x0 + USED * PITCH / 2, y0 + (HEAD_H + GRID_H) / 2, 300)
+    scene.camera = co
+    scene.render.resolution_x = 2000
+    scene.render.resolution_y = int(2000 * bh / bw)
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    w = scene.world.node_tree.nodes["Background"]
+    if view == "ortho_day":
+        w.inputs["Color"].default_value = (1, 1, 1, 1)
+        w.inputs["Strength"].default_value = 0.9
+        for m in led_mats.values():
+            m.node_tree.nodes["Emission"].inputs["Strength"].default_value = 0.0
+    else:
+        w.inputs["Strength"].default_value = 0.0
+    print("ortho size mm", bw, bh)
+
 if os.environ.get("SAVE_BLEND"):
     scene.name = os.environ.get("SCENE_NAME", scene.name)
     bpy.ops.file.pack_all()
