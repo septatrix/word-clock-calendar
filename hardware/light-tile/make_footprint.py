@@ -1,6 +1,6 @@
 """Write the project's footprints: the hexagonal key and the touch chip."""
 import os
-from design import BANDS, OUTER, PAD_EDGE, PAD_VIA, RING_VIA, hexagon
+from design import BANDS, ELECTRODE, HALF_GAP, OUTER, PAD_EDGE, hexagon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPOKE = 0.2
@@ -20,24 +20,28 @@ def half(a, side):
     return [h[3], h[4], h[5], h[0]] if side < 0 else [h[3], h[2], h[1], h[0]]
 
 
-def ring_pad(side):
-    """Half of all three rings. They are joined at one tip only, so the shape has no holes;
-    the two halves touch at both tips."""
-    rings, a = [], PAD_EDGE
+def rings():
+    """Three closed gold rings, each as two halves, joined by a spoke at both tips
+    (the spokes hide the shadow of the tracks behind them)."""
+    out, a, inner = [], PAD_EDGE, None
     for kind, w in BANDS:
         if kind == "gold":
-            rings.append((a, a + w))
+            inner = inner or a
+            out += [poly(half(a + w, s) + half(a, s)[::-1], "F.Cu") for s in (-1, 1)]
         a += w
-    tip = side                                   # top half joins left, bottom half joins right
-    outer, inner = hexagon(0, 0, OUTER)[0][0], hexagon(0, 0, rings[0][0])[0][0]
-    ax = tip * (inner + 0.2)
-    prims = []
-    for a0, a1 in rings:
-        prims.append(f"\t\t\t(gr_poly {pts([(x - ax, y) for x, y in half(a1, side) + half(a0, side)[::-1]])} (width 0) (fill yes))")
-    s = [(tip * inner + tip * 0.1, -SPOKE / 2), (tip * outer, -SPOKE / 2), (tip * outer, SPOKE / 2), (tip * inner + tip * 0.1, SPOKE / 2)]
-    prims.append(f"\t\t\t(gr_poly {pts([(x - ax, y) for x, y in s])} (width 0) (fill yes))")
-    return (f'\t(pad "2" smd custom (at {ax:.4f} 0) (size 0.15 0.15) (layers "F.Cu")\n'
-            f"\t\t(options (clearance outline) (anchor circle))\n\t\t(primitives\n" + "\n".join(prims) + "\n\t\t))")
+    x0, x1 = hexagon(0, 0, inner)[0][0] + 0.1, hexagon(0, 0, OUTER)[0][0]
+    return out + [poly([(s * x0, -SPOKE / 2), (s * x1, -SPOKE / 2), (s * x1, SPOKE / 2), (s * x0, SPOKE / 2)], "F.Cu")
+                  for s in (-1, 1)]
+
+
+def electrode(num, side):
+    """Half a hexagon on the back, 1 = receiver (right), 2 = transmitter (left)."""
+    h = hexagon(0, 0, ELECTRODE)
+    w, x1, y1, g = h[0][0], h[1][0], h[1][1], HALF_GAP / 2
+    ax = 1.5
+    p = [(g - ax, -y1), (x1 - ax, -y1), (w - ax, 0), (x1 - ax, y1), (g - ax, y1)]
+    return (f'\t(pad "{num}" smd custom (at {side * ax} 0) (size 1 1) (layers "B.Cu") (options (clearance outline) (anchor circle)) '
+            f'(primitives (gr_poly {pts([(side * x, y) for x, y in p])} (width 0) (fill yes))))')
 
 
 def strip_hex(a, side, gap):
@@ -49,20 +53,13 @@ def strip_hex(a, side, gap):
 
 
 out = ['(footprint "HexKey_12mm"', "\t(version 20241229)", '\t(generator "make_footprint.py")', '\t(layer "F.Cu")',
-       '\t(descr "Hexagonal mutual-capacitance key, pad = receiver (row), three rings = transmitter (column), light passes through the FR4 gaps")',
+       '\t(descr "Hexagonal touch key: floating gold pad and rings on the front, receiver and transmitter half behind the pad")',
        "\t(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)",
        '\t(property "Reference" "K" (at 0 -5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
        '\t(property "Value" "HexKey" (at 0 5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
        poly(hexagon(0, 0, OUTER + 0.05), "F.Mask"),
        poly(strip_hex(OUTER, -1, 0.3), "B.Mask"), poly(strip_hex(OUTER, 1, 0.3), "B.Mask"),
-       f'\t(pad "1" smd custom (at 0 0) (size 1 1) (layers "F.Cu") (options (clearance outline) (anchor circle)) '
-       f'(primitives (gr_poly {pts(hexagon(0, 0, PAD_EDGE))} (width 0) (fill yes))))',
-       # vias: one inside the gold pad, two next to the rings under the black mask
-       f'\t(pad "1" thru_hole circle (at {PAD_VIA} 0) (size 0.5 0.5) (drill 0.3) (layers "*.Cu"))',
-       *[f'\t(pad "2" thru_hole circle (at 0 {s * RING_VIA}) (size 0.5 0.5) (drill 0.3) (layers "*.Cu"))\n'
-         f'\t(pad "2" smd rect (at 0 {s * (RING_VIA + OUTER - 0.55) / 2:.3f}) (size 0.2 {RING_VIA - OUTER + 0.65:.3f}) (layers "F.Cu"))'
-         for s in (-1, 1)],
-       ring_pad(-1), ring_pad(1)]
+       poly(hexagon(0, 0, PAD_EDGE), "F.Cu"), *rings(), electrode("1", 1), electrode("2", -1)]
 o = hexagon(0, 0, OUTER + 0.4)
 out.append('\t(zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25)\n'
            '\t\t(keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))\n'

@@ -16,8 +16,10 @@ BANDS = [("fr4", 0.30), ("gold", 0.26), ("fr4", 0.22), ("gold", 0.19), ("fr4", 0
 OUTER = PAD_EDGE + sum(w for _, w in BANDS)
 
 GAP = 3.0                             # between the two boards (M2 x 3 mm spacers)
-RING_VIA = 4.32                       # centre of a ring's vias above and below the key
-PAD_VIA = 2.9                         # centre of the pad's via, towards the right tip
+THICK = 0.8                            # touch board; the pads are sensed through it
+ELECTRODE = 3.2                       # half height of the two electrodes behind a pad
+HALF_GAP = 0.3                        # between them
+DX_ROW = 5.35                         # line from the receiver half down to the row line below the key
 # LED board: sink lines left and right of the LEDs, scan line trunks on the left edge
 DX_SINK, DX_ANODE = 2.6, 1.7
 TRUNK_X = [6.4, 5.4, 4.4]
@@ -34,6 +36,12 @@ def hexagon(cx, cy, a):
     t = h * math.tan(math.radians(30))
     return [(cx + w, cy), (cx + w - t, cy + h), (cx - w + t, cy + h),
             (cx - w, cy), (cx - w + t, cy - h), (cx + w - t, cy - h)]
+
+
+def row_net(r, c):
+    """Receiver net of a key. Rows 0-4 are cut by the column lines and joined by 0 ohm resistors,
+    so each piece is a net of its own; the last piece leads to the chip."""
+    return f"ROW{r}" if r == ROWS - 1 or c == COLS - 1 else f"ROW{r}_{c}"
 
 
 def led_nets(r, c):

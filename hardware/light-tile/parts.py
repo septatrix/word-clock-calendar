@@ -2,7 +2,7 @@
 import uuid
 from dataclasses import dataclass
 
-from design import COLS, HOLES, ROWS, cell, led_nets
+from design import COLS, HOLES, PITCH, ROWS, X0, Y0, cell, led_nets, row_net
 
 NS = uuid.UUID("6f1d3a52-6a0e-4c39-9d57-0d6a5c1f7e11")
 BOARDS = ("touch", "led")
@@ -29,6 +29,7 @@ class Part:
     group: str = ""
 
 
+R06 = "Resistor_SMD:R_0603_1608Metric"
 R, C = "Resistor_SMD:R_0402_1005Metric", "Capacitor_SMD:C_0402_1005Metric"
 C06, C08 = "Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_0805_2012Metric"
 
@@ -46,8 +47,8 @@ LINK_AT = (28.0, 7.0)
 BUS = {"1": "+5V", "2": "GND", "3": "+3V3", "4": "SDA", "5": "SCL", "6": "INT"}
 
 
-def res(ref, val, a, b, at, rot=0, side="F", group="r"):
-    return Part(ref, "Device:R_Small", val, R, {"1": a, "2": b}, at, rot, side, group=group)
+def res(ref, val, a, b, at, rot=0, side="F", group="r", fp=R):
+    return Part(ref, "Device:R_Small", val, fp, {"1": a, "2": b}, at, rot, side, group=group)
 
 
 def cap(ref, val, net, at, rot=0, side="F", fp=C):
@@ -60,7 +61,7 @@ def holes():
 
 
 def touch():
-    """Front board: gold keys on the face, everything else on the back."""
+    """Front board: only gold on the face, everything else on the back, no vias."""
     p = []
     u = {"1": "+3V3", "2": "VREGD", "3": "GND", "4": "VREGA", "21": "GND", "18": "SCL_T", "19": "SDA_T", "20": "RDY"}
     u.update({pin: f"ROW{i}_IC" for i, pin in enumerate(ROW_PIN)})
@@ -70,12 +71,17 @@ def touch():
     for r in range(ROWS):
         for c in range(COLS):
             p.append(Part(f"K{r * COLS + c + 1}", "everyday:TouchKey", f"R{r + 1} C{c + 1}", "everyday:HexKey_12mm",
-                          {"1": f"ROW{r}", "2": f"COL{c}"}, cell(r, c), fit="", group="key"))
+                          {"1": row_net(r, c), "2": f"COL{c}"}, cell(r, c), fit="", group="key"))
     for c in range(COLS):
         at, rot = ((44.5 + 1.7 * (c - 1), 17.6), 270) if c else ((51.6, 8.4), 90)
-        p.append(res(f"R{c + 1}", "470", f"COL{c}_IC", f"COL{c}", at, rot, "B", "rx"))
+        # R1 is larger: the ground track to the board edge passes between its pads
+        p.append(res(f"R{c + 1}", "470", f"COL{c}_IC", f"COL{c}", at, rot, "B", "rx", R if c else R06))
     for r in range(ROWS):
-        p.append(res(f"R{r + 8}", "470", f"ROW{r}_IC", f"ROW{r}", (55.6, 15.2 - 1.25 * r), 180, "B", "rx"))
+        p.append(res(f"R{r + 8}", "470", f"ROW{r}_IC", f"ROW{r}", (55.6, 15.2 - 1.25 * r), 0, "B", "rx"))
+    for r in range(ROWS - 1):                                  # bridges: rows over columns
+        for c in range(1, COLS):
+            p.append(res(f"R{13 + r * (COLS - 1) + c}", "0", row_net(r, c - 1), row_net(r, c),
+                         (X0 + PITCH * c, Y0 + PITCH * (r + 1)), 0, "B", "bridge"))
     for i, (net, big) in enumerate((("+3V3", "4.7uF"), ("VREGD", "2.2uF"), ("VREGA", "2.2uF"))):
         x = 46.6 + 1.5 * i
         p.append(cap(f"C{2 * i + 1}", "100pF", net, (x, 8.4), 90, "B"))

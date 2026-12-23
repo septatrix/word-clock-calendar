@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "694056c4-f591-5565-8f51-108822e450e2") (paper "A2")
-(title_block (title "Everyday light tile, led board") (date "2026-12-23") (rev "0.2") (comment 1 "Generated from parts.py"))
+(title_block (title "Everyday light tile, led board") (date "2026-12-23") (rev "0.3") (comment 1 "Generated from parts.py"))
 (lib_symbols
 (symbol "Device:LED_Small"
 		(pin_numbers

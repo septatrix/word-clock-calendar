@@ -2,9 +2,9 @@
  *
  * Reads the obstacle file written by "make_board.py --dump", writes routes.txt.
  * Nets may first overlap at a cost; the cost rises until no overlap is left (PathFinder).
- * Ground pads only need a via to the ground copper on the other side.
+ * Ground pads only need a via to the ground copper on the other side, if there is one.
  *
- * cc -O2 -o route route.c -lm && ./route obstacles.txt routes.txt [seed] [ground layer, 0 = front, 1 = back]
+ * cc -O2 -o route route.c -lm && ./route obstacles.txt routes.txt [seed] [ground layer, 0 = front, 1 = back, -1 = no vias]
  */
 #include <math.h>
 #include <stdint.h>
@@ -179,7 +179,7 @@ int main(int ac, char **av) {
     fclose(f);
     for (int i = 1; i < nnames; i++) {
         if (!strncmp(name[i], "unconnected", 11)) continue;
-        int gnd = !strcmp(name[i], "GND"); Unit u = {.net = i, .gnd = gnd};
+        int gnd = gl >= 0 && !strcmp(name[i], "GND"); Unit u = {.net = i, .gnd = gnd};
         u.wide = !strcmp(name[i], "+5V") ? W : !strcmp(name[i], "+3V3") || !strncmp(name[i], "/SW", 3) ? S : T;
         for (int c = 0; c < ncl; c++) if (clnet[c] == i) {
             if (gnd) { if (!clthru[c]) { u.ncl = 1; u.cl[0] = c; unit[nunits++] = u; } }

@@ -7,7 +7,7 @@ import sys
 
 import pcbnew as pn
 
-from design import FIELD, GAP, OUTER, PAD_EDGE, hexagon
+from design import GAP, OUTER, PAD_EDGE, hexagon
 from parts import build
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,24 +67,18 @@ for a, ha in back:
             if ha + hc > GAP - 0.1:
                 bad.append(f"{a} and {c} collide")
 
-# 4. the face of the tile: no tracks, and only small holes
+# 4. the face of the tile: no tracks, no vias, no holes but those for the screws
 b = boards["touch"]
 n = sum(1 for t in b.GetTracks() if t.Type() != pn.PCB_VIA_T and t.GetLayer() == pn.F_Cu)
 vias = sum(1 for t in b.GetTracks() if t.Type() == pn.PCB_VIA_T)
-key_vias = {k: sum(1 for i in range(1, 43) for p in fps["touch"][f"K{i}"].Pads()
-                   if p.GetNumber() == k and p.GetDrillSize().x) for k in ("1", "2")}
-print(f"  face: {n} tracks, {key_vias['1']} vias in gold, {key_vias['2']} + {vias} vias under the black mask")
-if n:
-    bad.append("tracks on the face")
-x0, y0, x1, y1 = FIELD
-for t in b.GetTracks():
-    if t.Type() == pn.PCB_VIA_T and x0 < mm(t.GetPosition().x) < x1 and y0 < mm(t.GetPosition().y) < y1:
-        bad.append("a via in the gold month panel")
-if any(p.GetDrillSize().x and not r.startswith(("K", "H")) for r, f in fps["touch"].items() for p in f.Pads()):
-    bad.append("a part's pins come through the face")
+print(f"  face: {n} tracks, {vias} vias")
+if n or vias:
+    bad.append("tracks or vias on the face")
+if any(p.GetDrillSize().x and not r.startswith("H") for r, f in fps["touch"].items() for p in f.Pads()):
+    bad.append("a hole through the face")
 
 # 5. light path: copper of the touch board around the pads
-for layer, nm in ((pn.B_Cu, "back"), (pn.F_Cu, "front")):
+for layer, nm in ((pn.B_Cu, "back"),):
     cu = pn.SHAPE_POLY_SET()
     for t in b.GetTracks():
         if t.IsOnLayer(layer):
@@ -113,7 +107,7 @@ for layer, nm in ((pn.B_Cu, "back"), (pn.F_Cu, "front")):
         band.BooleanIntersection(cu)
         share.append(band.Area() / total)
     print(f"  {nm} copper covers {100 * min(share):.1f} to {100 * max(share):.1f} % of the area around the pads")
-    if nm == "back" and max(share) > 0.03:
+    if max(share) > 0.03:
         bad.append("back copper shades a key")
 
 print("\n".join(bad) if bad else "stack check passed")

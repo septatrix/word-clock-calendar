@@ -1,4 +1,4 @@
-# Light tile, revision 0.2
+# Light tile, revision 0.3
 
 KiCad 9 projects for the 100 × 100 mm light tile with gold hexagon pads
 (the design rendered by `blender/light.py` with `PAD=gold` on the `feat/blender-renders` branch).
@@ -11,7 +11,7 @@ A tile is a stack of two different two-layer boards, 3 mm apart:
 | Project | `everyday-touch` | `everyday-led` |
 | Job | 6 × 7 touch keys | 42 LEDs, 3 scan lines × 14 sinks |
 | Chips | IQS7211E | LP5864, TCA9544A |
-| Look | matte black mask, gold (ENIG) | white mask to reflect light, any finish |
+| Board | **0.8 mm**, matte black mask, gold (ENIG) | 1.6 mm, white mask to reflect light, any finish |
 | Parts on | the back only | the front, cable connectors on the rear |
 
 One central controller (for example an ESP32-S3) runs all tiles.
@@ -19,7 +19,11 @@ There is no firmware on a tile.
 
 ## Circuit
 
-- **Touch chip, IQS7211E:** the gold pads are the receivers (rows), the rings around them the transmitters (columns).
+- **Touch keys:** the gold pads and rings on the face are connected to nothing.
+  Behind each pad, on the back, sit two electrodes: a receiver half (rows) and a transmitter half (columns).
+  The pad couples them through the board, and a finger on the pad takes that coupling away.
+- **Bridges R14–R43:** 0 Ω resistors that carry the rows over the columns, so the board needs no vias.
+- **Touch chip, IQS7211E:** reads the 6 × 7 matrix.
   Order code 002; the older 001 is not recommended for new designs.
 - **LED driver, LP5864:** runs in I²C mode.
 - **I²C switch, TCA9544A:** channel 0 is the touch chip, channel 1 the LED driver.
@@ -45,14 +49,21 @@ A PH contact carries 2 A, so set the LED current limit with the number of chaine
 
 ## The face
 
-There are no tracks on the front: the rings bridge the row lines, everything else is on the back.
-What remains visible:
+It carries only the gold artwork: no tracks and no vias.
+The only holes are those for the four screws.
+Their plating also connects the ground copper of the face, so the screws matter electrically.
 
-- one 0.3 mm via in each gold pad, near its right tip.
-  Order filled and capped vias to hide it; the files stay the same.
-- small bumps where vias sit under the black mask.
-  Order them plugged.
-- the four screws.
+`simulate_key.py` estimates the signal of a key with a small field solver:
+
+| Board | Untouched | Touched | Change |
+|---|---|---|---|
+| 0.8 mm | 0.45 pF | 0.11 pF | −75 % |
+| 1.6 mm | 0.28 pF | 0.16 pF | −43 % |
+
+The touch chip accepts 0.2 to 9 pF.
+The model treats the finger as a perfect ground connection and leaves out the tracks,
+so the real change will be smaller.
+**Order this board in 0.8 mm**, not in the usual 1.6 mm.
 
 ## Assembly
 
@@ -61,6 +72,8 @@ Its pins pass through the LED board and are soldered on the rear.
 Spacers are M2 × 3 mm.
 J2 and J3 are soldered by hand.
 A light grid (3D-printed walls between the cells) belongs into the 3 mm gap; it is not designed yet.
+It also has to support the thin touch board against bending,
+and needs notches at the wall crossings for the bridges, which are up to 0.55 mm high.
 
 ## Files
 
@@ -69,21 +82,26 @@ The KiCad files are generated from them, so **edits made in KiCad are overwritte
 Either change the scripts, or stop using them once you continue by hand.
 
 `./build.sh` regenerates everything and runs ERC, DRC and `check_stack.py`.
-`./build.sh --route` also routes the open connections again with the small router in `route.c`.
-It needs KiCad 9; the official `kicad/kicad:9.0.9` container works for everything except compiling `route.c`.
+`./build.sh --route touch` (or `led`) also routes that board again with the small router in `route.c`.
+New routes can cut off a piece of ground copper; the checks report it.
+`simulate_key.py` needs numpy and scipy.
+The rest needs KiCad 9; the official `kicad/kicad:9.0.9` container works for everything except compiling `route.c`.
 
 `check_stack.py` covers what DRC cannot see:
 LEDs behind their keys, the header meeting the same nets, facing parts fitting into the gap,
-no tracks on the face, and copper in the light path.
+no tracks or vias on the face, and copper in the light path.
 
 ## Open points before ordering
 
 - Review by a person, especially the chip pinouts and the footprint of the touch chip against the datasheets.
-- The touch chip's maker asks for an insulating cover over the electrodes; here the finger touches bare gold.
-  Whether that works with this chip can only be settled on a prototype.
-- Light bleed between the cells also needs a prototype.
+- Touch sensitivity can only be settled on a prototype.
+  If it is too low, use a four-layer board with the electrodes on layer 2.
+- Brightness needs a prototype too: the electrodes now cover the area right in front of the LED,
+  so light reaches the rings only from the side and by reflection.
+  Smaller electrodes (`ELECTRODE` in `design.py`) let more light through but weaken the signal.
+- Light bleed between the cells.
 - Choose the LED part and check its polarity against the footprint (pad 1 = cathode).
-- No ESD arrays, only the series resistors and the ground copper around the keys.
+- No ESD arrays; the board itself insulates the electrodes from the finger.
 - The rings are 0.15 mm at their narrowest and the gaps 0.17 mm; confirm with the board house.
 - The controller board and its firmware do not exist yet.
 

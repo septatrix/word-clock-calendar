@@ -65,7 +65,7 @@ def own_symbols():
     ring = hexa + ") (stroke (width 0.254) (type default)) (fill (type none)))"
     pad = "(circle (center 0 0) (radius 1.143) (stroke (width 0) (type default)) (fill (type outline)))"
     key = ('(symbol "TouchKey" (pin_numbers (hide yes)) (pin_names (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) '
-           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: pad (receiver) inside rings (transmitter)", 5.08)
+           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: receiver and transmitter behind a floating pad", 5.08)
            + f' (symbol "TouchKey_0_1" {ring} {pad})'
            + f' (symbol "TouchKey_1_1" {pin("1", "Y", "passive", 0, 5.08, 270, 3.937)} {pin("2", "X", "passive", -5.08, 0, 0)}) (embedded_fonts no))')
     return {"LP5864RSM": lp, "IQS7211E": iqs, "TouchKey": key}
@@ -264,18 +264,27 @@ def sheet(board, own):
     else:
         # touch matrix
         kx, ky, kd = 190.5, 60.96, 20.32
-        note("TOUCH MATRIX: pads = receivers (rows), rings = transmitters (columns)", kx - 22, ky - 30, 2.5)
+        note("TOUCH MATRIX: receivers (rows) and transmitters (columns) behind floating gold pads; 0 ohm bridges where they cross", kx - 22, ky - 30, 2.5)
         for p in group("key"):
             r, c = divmod(int(p.ref[1:]) - 1, COLS)
             x, y = kx + c * kd * 1.5, ky + r * kd
             pos = place(p, x, y, 0, ref_at=(5.08, 1.27), val_at=(0, 0), custom=True, hide_val=True)
-            s, d = pos["1"], pos["2"]                              # pad on top, ring on the left
-            yb = s[1] - 1.27
+            s, d = pos["1"], pos["2"]                          # pad on top, ring on the left
+            yb, step = s[1] - 1.27, kd * 1.5
             wire((s[0], s[1]), (s[0], yb))
-            if c == 0:
-                wire((s[0] - 12.7, yb), *[(s[0] + n * kd * 1.5, yb) for n in range(COLS)])
-                label(p.nets["1"], s[0] - 12.7, yb, 0)
-            if c < COLS - 1:
+            bridge = next((q for q in group("bridge") if c and q.nets["2"] == p.nets["1"] and r < ROWS - 1
+                           and q.nets["1"] == by[f"K{r * COLS + c}"].nets["1"]), None)
+            if bridge:
+                place(bridge, s[0] - step + 12.7, yb, 90, ref_at=(-1.6, -2.0), val_at=(2.2, -2.0), custom=True)
+                wire((s[0] - step, yb), (s[0] - step + 10.16, yb))
+                wire((s[0] - step + 15.24, yb), (s[0], yb))
+            elif c:
+                wire((s[0] - step, yb), (s[0], yb))
+            if c == 0 or bridge:
+                label(p.nets["1"], s[0] - 3.81, yb, 0)
+                if c == 0:
+                    wire((s[0] - 3.81, yb), (s[0], yb))
+            if c and c < COLS - 1 or c == 0:
                 junction(s[0], yb)
             xb = d[0] - 1.27
             wire((d[0], d[1]), (xb, d[1]))
@@ -306,7 +315,7 @@ def sheet(board, own):
         power(net, x + 5.08, py, "PWR_FLAG")
 
     out = (f'(kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "{ROOT}") (paper "{"A2" if board == "led" else "A3"}")\n'
-           f'(title_block (title "Everyday light tile, {board} board") (date "2026-12-23") (rev "0.2") '
+           f'(title_block (title "Everyday light tile, {board} board") (date "2026-12-23") (rev "0.3") '
            f'(comment 1 "Generated from parts.py"))\n'
            f'(lib_symbols\n' + "\n".join(libs.values()) + ")\n" + "\n".join(body)
            + '\n(sheet_instances (path "/" (page "1")))\n(embedded_fonts no)\n)\n')

@@ -13,8 +13,8 @@ import tempfile
 
 import pcbnew as pn
 
-from design import (COLS, DX_ANODE, DX_SINK, FIELD, HOLES, OUTER, PITCH, RING_VIA, PAD_VIA, ROWS, SIZE, TRUNK_X,
-                    WEEKDAY_Y, X0, Y0, cell, hexagon)
+from design import (COLS, DX_ANODE, DX_ROW, DX_SINK, FIELD, HOLES, OUTER, PITCH, ROWS, SIZE, THICK, TRUNK_X,
+                    WEEKDAY_Y, X0, Y0, cell, hexagon, row_net)
 from parts import BUS, POWER, build, uid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -133,15 +133,24 @@ def main():
         return s
 
     if BOARD == "touch":
-        # all of it on the back: the rings on the front are the bridges over the row lines
-        for r in range(ROWS):
-            y = cell(r, 0)[1]
-            track((cell(r, 0)[0] + PAD_VIA, y), (cell(r, COLS - 1)[0] + (OUTER + 0.85 if r else PAD_VIA), y), B, f"ROW{r}")
+        # all of it on the back: columns run down between the keys, rows across below them
         for c in range(COLS):
-            x = cell(0, c)[0]
+            x = X0 + PITCH * c
+            track((x, cell(0, c)[1]), (x, cell(ROWS - 1, c)[1]), B, f"COL{c}")
             for r in range(ROWS):
-                y = cell(r, c)[1] - RING_VIA
-                track((x, y), (x, y - (0.9 if r == 0 else PITCH - 2 * RING_VIA)), B, f"COL{c}")
+                cx, cy = cell(r, c)
+                n, y = row_net(r, c), Y0 + PITCH * (r + 1)
+                track((x, cy), (cx - 3, cy), B, f"COL{c}")
+                track((cx + 3, cy), (cx + DX_ROW, cy), B, n)
+                track((cx + DX_ROW, cy), (cx + DX_ROW, y), B, n)
+                if r == ROWS - 1:
+                    if c:
+                        track((cx + DX_ROW - PITCH, y), (cx + DX_ROW, y), B, n)
+                    continue
+                if c < COLS - 1:                               # to the bridge on the right
+                    track((cx + DX_ROW, y), (pad_xy(f"R{14 + r * (COLS - 1) + c}", "1")[0], y), B, n)
+                if c:                                          # from the bridge on the left
+                    track((pad_xy(f"R{13 + r * (COLS - 1) + c}", "2")[0], y), (cx + DX_ROW, y), B, n)
     else:
         # sinks run down on the front, scan lines across on the back
         taps, rows = {}, {}
@@ -185,17 +194,11 @@ def main():
         end = (px + (d if px < cx else -d), py) if far else (px, py + (d if py < cy else -d))
         track((px, py), end, B if BOARD == "touch" else F, "GND", 0.2)
 
-    # ground stitching between the cells: joins the pieces of ground on the back
-    for r in range(1, ROWS):
-        for c in range(1, COLS + 1):
-            dx = 0 if BOARD == "led" else 2.4 if c < COLS else -0.7
-            via(X0 + PITCH * c + dx, Y0 + PITCH * r, "GND")
-    if BOARD == "touch":                                       # between the lines above the keys, clear of the letters
-        for c in range(1, COLS):
-            via(X0 + PITCH * c, 21.8, "GND")
-    else:
+    # ground stitching between the cells of the LED board; the touch board has no vias
+    if BOARD == "led":
         for r in range(1, ROWS):
-            via(8.0, Y0 + PITCH * r, "GND")
+            for c in range(COLS + 1):
+                via(X0 + PITCH * c, Y0 + PITCH * r, "GND")
 
     # ---- routed tracks ----
     rt = os.path.join(HERE, ROUTES)
@@ -305,19 +308,22 @@ def fix_project():
 
 
 def stackup(path):
-    """Two layers, 1.6 mm. Touch board: black mask, ENIG. LED board: white mask to reflect light, HASL (KiCad's Python has no simple call for the stackup)."""
+    """Two layers. Touch board: black mask, ENIG. LED board: white mask to reflect light, HASL (KiCad's Python has no simple call for the stackup)."""
+    thick = THICK if BOARD == "touch" else 1.6
     color, finish = ("Black", "ENIG") if BOARD == "touch" else ("White", "HAL lead-free")
     ink = "White" if BOARD == "touch" else "Black"
     mask = '(layer "{0}.Mask" (type "{1} Solder Mask") (color "' + color + '") (thickness 0.01))'
     cu = '(layer "{0}.Cu" (type "copper") (thickness 0.035))'
     stack = ('(stackup (layer "F.SilkS" (type "Top Silk Screen") (color "' + ink + '")) (layer "F.Paste" (type "Top Solder Paste")) '
              + mask.format("F", "Top") + " " + cu.format("F")
-             + ' (layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02)) '
+             + ' (layer "dielectric 1" (type "core") (thickness ' + f'{thick - 0.09:.2f}' + ') (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02)) '
              + cu.format("B") + " " + mask.format("B", "Bottom")
              + ' (layer "B.Paste" (type "Bottom Solder Paste")) (layer "B.SilkS" (type "Bottom Silk Screen") (color "' + ink + '")) '
              '(copper_finish "' + finish + '") (dielectric_constraints no))')
     text = open(path).read()
     assert "(stackup" not in text
+    assert "(thickness 1.6)" in text
+    text = text.replace("(thickness 1.6)", f"(thickness {thick})", 1)
     open(path, "w").write(text.replace("(setup", "(setup\n\t\t" + stack, 1))
 
 
@@ -341,6 +347,9 @@ def write_dump(b, fn, gold, pad_xy):
                 continue
             group[kj] = k
             stack += [q for q in list(con.GetConnectedPads(j)) + list(con.GetConnectedTracks(j)) if q.m_Uuid.AsString() in ids]
+    if BOARD == "touch":                                       # the ground on the front joins the mounting holes
+        through = {group[i.m_Uuid.AsString()] for i in items if i.GetNetname() == "GND" and i.IsOnLayer(F)}
+        group = {k: min(through) if v in through else v for k, v in group.items()}
     gid = {k: n for n, k in enumerate(sorted(set(group.values())))}
 
     def polys(item, layer, g):
@@ -380,7 +389,7 @@ def write_dump(b, fn, gold, pad_xy):
                     for kind, g in grow.items():
                         for L in (0, 1):
                             out(kind, L, "*", -1, hexagon(*cell(r, c), OUTER + 0.05 + g - CLEAR))
-            for kind in "tws":                                 # no tracks on the face at all
+            for kind in "twsv":                                # no tracks on the face, no vias
                 out(kind, 0, "*", -1, [(0, 0), (SIZE, 0), (SIZE, SIZE), (0, SIZE)])
         else:                                                  # the header of the touch board stands here
             x, y = pad_xy("J1", "3")
