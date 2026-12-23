@@ -13,8 +13,8 @@ import tempfile
 
 import pcbnew as pn
 
-from design import (COLS, DX_ANODE, DX_ROW, DX_SINK, FIELD, HOLES, OUTER, PITCH, ROWS, SIZE, THICK, TRUNK_X,
-                    WEEKDAY_Y, X0, Y0, cell, hexagon, row_net)
+from design import (COL_EDGE, COLS, DX_ANODE, DX_SINK, FIELD, HOLES, PITCH, ROW_EXIT, ROWS, SIZE, THICK, TRUNK_X,
+                    WEEKDAY_Y, WIRE, X0, Y0, cell, row_net)
 from parts import BUS, POWER, build, uid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -133,24 +133,19 @@ def main():
         return s
 
     if BOARD == "touch":
-        # all of it on the back: columns run down between the keys, rows across below them
+        # all of it on the back: columns run down between the keys, rows across behind the pads
         for c in range(COLS):
             x = X0 + PITCH * c
-            track((x, cell(0, c)[1]), (x, cell(ROWS - 1, c)[1]), B, f"COL{c}")
+            track((x, cell(0, c)[1] - 5.2), (x, cell(ROWS - 1, c)[1] + 5.2), B, f"COL{c}", WIRE * 0.75)
+            track((x + PITCH / 2, cell(0, c)[1] - 5.2), (x + PITCH / 2, Y0 - 0.6), B, f"COL{c}")
             for r in range(ROWS):
                 cx, cy = cell(r, c)
-                n, y = row_net(r, c), Y0 + PITCH * (r + 1)
-                track((x, cy), (cx - 3, cy), B, f"COL{c}")
-                track((cx + 3, cy), (cx + DX_ROW, cy), B, n)
-                track((cx + DX_ROW, cy), (cx + DX_ROW, y), B, n)
-                if r == ROWS - 1:
-                    if c:
-                        track((cx + DX_ROW - PITCH, y), (cx + DX_ROW, y), B, n)
-                    continue
-                if c < COLS - 1:                               # to the bridge on the right
-                    track((cx + DX_ROW, y), (pad_xy(f"R{14 + r * (COLS - 1) + c}", "1")[0], y), B, n)
-                if c:                                          # from the bridge on the left
-                    track((pad_xy(f"R{13 + r * (COLS - 1) + c}", "2")[0], y), (cx + DX_ROW, y), B, n)
+                n = row_net(r, c)
+                track((x, cy - 5.2), (cx, cy - 5.2), B, f"COL{c}")
+                left = pad_xy(f"R{13 + r * (COLS - 1) + c}", "2")[0] if c else cx - 4
+                right = pad_xy(f"R{14 + r * (COLS - 1) + c}", "1")[0] if c < COLS - 1 else ROW_EXIT
+                track((left, cy), (cx, cy), B, n, WIRE)
+                track((cx, cy), (right, cy), B, n, WIRE)
     else:
         # sinks run down on the front, scan lines across on the back
         taps, rows = {}, {}
@@ -217,8 +212,8 @@ def main():
     # ---- gold artwork: openings in the front mask over the ground copper ----
     gold = []                                                  # kept clear of tracks on the front
 
-    def circle(x, y, rad):
-        s = shape(pn.F_Mask, pn.SHAPE_T_CIRCLE)
+    def circle(x, y, rad, layer=pn.F_Mask):
+        s = shape(layer, pn.SHAPE_T_CIRCLE)
         s.SetCenter(P(x, y)), s.SetEnd(P(x + rad, y))
         gold.append((x - rad, y - rad, x + rad, y + rad))
 
@@ -235,9 +230,9 @@ def main():
         for r in range(1, ROWS):
             for c in range(1, COLS):
                 ix, iy = X0 + PITCH * c, Y0 + PITCH * r
-                circle(ix, iy, 0.5)
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    circle(ix + dx * 1.45, iy + dy * 1.45, 0.26)
+                for dx, dy, rad in ((0, 0, 0.5), (1.45, 0, 0.26), (-1.45, 0, 0.26), (0, 1.45, 0.26), (0, -1.45, 0.26)):
+                    circle(ix + dx, iy + dy, rad, F)           # dots of their own, there is no ground around the keys
+                    circle(ix + dx, iy + dy, rad + 0.05)
         for hx, hy in HOLES:
             sx, sy, rr = (1 if hx < 50 else -1), (1 if hy < 50 else -1), 5.5
             a = shape(pn.F_Mask, pn.SHAPE_T_ARC, False, 0.3)
@@ -285,6 +280,23 @@ def main():
         z.SetThermalReliefGap(mm(0.2)), z.SetThermalReliefSpokeWidth(mm(0.25))
         z.SetPadConnection(pn.ZONE_CONNECTION_THERMAL), z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
         b.Add(z)
+    if BOARD == "touch":
+        # the columns: copper frames around the windows, one zone per column
+        for c in range(COLS):
+            z = pn.ZONE(b)
+            z.SetLayer(B), z.SetNet(net(f"COL{c}")), z.SetAssignedPriority(1)
+            x0, x1 = X0 + PITCH * c - WIRE / 2, X0 + PITCH * (c + 1) - COL_EDGE
+            z.AddPolygon(pn.VECTOR_VECTOR2I([P(x0, Y0), P(x1, Y0), P(x1, Y0 + PITCH * ROWS), P(x0, Y0 + PITCH * ROWS)]))
+            z.SetLocalClearance(mm(0.2)), z.SetMinThickness(mm(0.15))
+            z.SetPadConnection(pn.ZONE_CONNECTION_FULL), z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
+            b.Add(z)
+        # no ground on the face around the keys: it would take most of the signal
+        z = pn.ZONE(b)
+        z.SetIsRuleArea(True), z.SetLayer(F), z.SetDoNotAllowCopperPour(True)
+        z.SetDoNotAllowTracks(False), z.SetDoNotAllowVias(False), z.SetDoNotAllowPads(False), z.SetDoNotAllowFootprints(False)
+        z.AddPolygon(pn.VECTOR_VECTOR2I([P(*q) for q in
+                                              [(7, 21.4), (93, 21.4)] + round_corner(97, -1) + round_corner(3, 1)[::-1]]))
+        b.Add(z)
     b.BuildListOfNets()
     b.BuildConnectivity()
 
@@ -296,6 +308,11 @@ def main():
     fix_project()
     stackup(path)
     print("saved", len(b.GetTracks()), "tracks and vias")
+
+
+def round_corner(hx, side):
+    """Lower corners of the area without ground: they follow the corner ornaments."""
+    return [(hx + side * 6.5 * math.cos(math.radians(a)), 97 - 6.5 * math.sin(math.radians(a))) for a in range(52, 13, -2)]
 
 
 def fix_project():
@@ -384,11 +401,10 @@ def write_dump(b, fn, gold, pad_xy):
                     for L in (0, 1):
                         out(kind, L, "*", -1, [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)])
         if BOARD == "touch":
-            for r in range(ROWS):                              # nothing else crosses the light
-                for c in range(COLS):
-                    for kind, g in grow.items():
-                        for L in (0, 1):
-                            out(kind, L, "*", -1, hexagon(*cell(r, c), OUTER + 0.05 + g - CLEAR))
+            for kind, g in grow.items():                       # nothing else enters the key field
+                e = g + 0.05
+                x0, y0, x1, y1 = X0 - e, Y0 - e, ROW_EXIT - 0.15, Y0 + PITCH * ROWS + e
+                out(kind, 1, "*", -1, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
             for kind in "twsv":                                # no tracks on the face, no vias
                 out(kind, 0, "*", -1, [(0, 0), (SIZE, 0), (SIZE, SIZE), (0, SIZE)])
         else:                                                  # the header of the touch board stands here

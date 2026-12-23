@@ -1,6 +1,6 @@
 """Write the project's footprints: the hexagonal key and the touch chip."""
 import os
-from design import BANDS, ELECTRODE, HALF_GAP, OUTER, PAD_EDGE, hexagon
+from design import BANDS, OUTER, PAD_EDGE, STRIP, STRIP_X, WINDOW, WIRE, hexagon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPOKE = 0.2
@@ -34,33 +34,25 @@ def rings():
                   for s in (-1, 1)]
 
 
-def electrode(num, side):
-    """Half a hexagon on the back, 1 = receiver (right), 2 = transmitter (left)."""
-    h = hexagon(0, 0, ELECTRODE)
-    w, x1, y1, g = h[0][0], h[1][0], h[1][1], HALF_GAP / 2
-    ax = 1.5
-    p = [(g - ax, -y1), (x1 - ax, -y1), (w - ax, 0), (x1 - ax, y1), (g - ax, y1)]
-    return (f'\t(pad "{num}" smd custom (at {side * ax} 0) (size 1 1) (layers "B.Cu") (options (clearance outline) (anchor circle)) '
-            f'(primitives (gr_poly {pts([(side * x, y) for x, y in p])} (width 0) (fill yes))))')
-
-
-def strip_hex(a, side, gap):
-    """Half hexagon above or below the sense trace (keeps that trace under solder mask)."""
-    h = hexagon(0, 0, a)
-    w, x1, y1 = h[0][0], h[1][0], h[1][1]
-    xg = w - gap * (w - x1) / y1
-    return [(-xg, side * gap), (-x1, side * y1), (x1, side * y1), (xg, side * gap)]
+def receiver():
+    """Pad 1 on the back: a strip behind the gold pad, thin where it passes the rings."""
+    x, a, b = hexagon(0, 0, OUTER)[0][0], STRIP / 2, WIRE / 2
+    p = [(-x, -b), (-STRIP_X, -b), (-STRIP_X, -a), (STRIP_X, -a), (STRIP_X, -b), (x, -b)]
+    p += [(q, -y) for q, y in p[::-1]]
+    return ('\t(pad "1" smd custom (at 0 0) (size 0.5 0.5) (layers "B.Cu") (options (clearance outline) (anchor circle)) '
+            f'(primitives (gr_poly {pts(p)} (width 0) (fill yes))))')
 
 
 out = ['(footprint "HexKey_12mm"', "\t(version 20241229)", '\t(generator "make_footprint.py")', '\t(layer "F.Cu")',
-       '\t(descr "Hexagonal touch key: floating gold pad and rings on the front, receiver and transmitter half behind the pad")',
+       '\t(descr "Hexagonal touch key: floating gold pad and rings on the front, receiver strip behind the pad, transmitter frame around the window (a zone on the board)")',
        "\t(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)",
        '\t(property "Reference" "K" (at 0 -5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
        '\t(property "Value" "HexKey" (at 0 5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
        poly(hexagon(0, 0, OUTER + 0.05), "F.Mask"),
-       poly(strip_hex(OUTER, -1, 0.3), "B.Mask"), poly(strip_hex(OUTER, 1, 0.3), "B.Mask"),
-       poly(hexagon(0, 0, PAD_EDGE), "F.Cu"), *rings(), electrode("1", 1), electrode("2", -1)]
-o = hexagon(0, 0, OUTER + 0.4)
+       poly(hexagon(0, 0, OUTER), "B.Mask"),
+       poly(hexagon(0, 0, PAD_EDGE), "F.Cu"), *rings(), receiver(),
+       '\t(pad "2" smd rect (at 0 -5.2) (size 2 0.5) (layers "B.Cu") (zone_connect 2))']
+o = hexagon(0, 0, WINDOW)                       # the frame ends here
 out.append('\t(zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25)\n'
            '\t\t(keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))\n'
            f"\t\t(fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon {pts(o)}))")

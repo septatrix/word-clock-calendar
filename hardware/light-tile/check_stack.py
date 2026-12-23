@@ -77,7 +77,16 @@ if n or vias:
 if any(p.GetDrillSize().x and not r.startswith("H") for r, f in fps["touch"].items() for p in f.Pads()):
     bad.append("a hole through the face")
 
-# 5. light path: copper of the touch board around the pads
+# 5. every key has its column's copper frame above and below the window
+for i in range(1, 43):
+    f = fps["touch"][f"K{i}"]
+    c, name = f.GetPosition(), f.FindPadByNumber("2").GetNetname()
+    for dy in (-4.7, 4.7):
+        spot = pn.VECTOR2I(c.x, c.y + pn.FromMM(dy))
+        if not any(z.GetNetname() == name and z.HitTestFilledArea(pn.B_Cu, spot) for z in b.Zones()):
+            bad.append(f"K{i}: no frame {'above' if dy < 0 else 'below'} the window")
+
+# 6. light path: copper of the touch board around the pads
 for layer, nm in ((pn.B_Cu, "back"),):
     cu = pn.SHAPE_POLY_SET()
     for t in b.GetTracks():

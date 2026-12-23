@@ -1,18 +1,22 @@
 """Estimate the touch signal of one key with a small electrostatic field solver (needs numpy and scipy).
 
-Model: one 12 mm cell, repeated in all directions. Front: floating gold pad and rings, grounded copper around them.
-Back: transmitter and receiver half behind the pad. The LED board is a grounded plane 3 mm behind.
+Model: one 12 mm cell, repeated in all directions. Front: floating gold pad and rings, no other copper.
+Back: the receiver strip behind the pad, the transmitter frame around the window, the pads of the bridge.
+The LED board is a grounded plane 3 mm behind.
 A finger is modelled as a ground connection of the pad and its rings.
+Left out: the floating gold dots, and the fact that only one column is driven at a time.
 
-usage: python3 simulate_key.py [board thickness in mm ...]
+usage: python3 simulate_key.py [strip width in mm ...]
 """
+import os
 import sys
+from multiprocessing import Pool
 
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sl
 
-from design import BANDS, ELECTRODE, GAP, HALF_GAP, OUTER, PAD_EDGE, PITCH, hexagon
+from design import BANDS, GAP, OUTER, PAD_EDGE, PITCH, STRIP, STRIP_X, THICK, WINDOW, WIRE, hexagon
 
 EPS0, ER = 8.854e-3, 4.5                                       # pF/mm
 H = 0.1                                                        # grid, mm
@@ -23,7 +27,7 @@ def inside(X, Y, a):
     return (abs(Y) <= h + 1e-9) & (abs(X) <= w - abs(Y) * np.tan(np.radians(30)) + 1e-9)
 
 
-def solve(thick, electrode, touched):
+def solve(thick, strip, touched, ground=False):
     n = round(PITCH / H)
     x = (np.arange(n) + 0.5) * H - PITCH / 2
     X, Y = np.meshgrid(x, x, indexing="ij")
@@ -35,10 +39,17 @@ def solve(thick, electrode, touched):
     # 0 = free; 1 ground, 2 transmitter, 3 receiver, 4 pad, 5... rings
     mark = np.zeros((n, n, nz), int)
     mark[:, :, 0] = 1
-    e = inside(X, Y, electrode)
-    mark[:, :, back][e & (X < -HALF_GAP / 2)] = 2
-    mark[:, :, back][e & (X > HALF_GAP / 2)] = 3
-    f = np.where(inside(X, Y, OUTER + 0.15), 0, 1)
+    x_, y_ = abs(X), abs(Y)
+
+    def row(g):
+        """Receiver copper, grown by g: thin wire, wide strip behind the pad, solder pads of the bridges."""
+        return ((x_ < 5.75 + g) & (y_ < WIRE / 2 + g) | (x_ < STRIP_X + g) & (y_ < strip / 2 + g)
+                | (abs(x_ - 5.49) < 0.27 + g) & (y_ < 0.32 + g))
+    window = inside(X, Y, WINDOW)
+    mark[:, :, back][~window & ~row(0.25) & (x_ < 5.75) | (x_ > 5.9)] = 2
+    mark[:, :, back][row(0)] = 3
+    cover = (mark[:, :, back][window] > 0).mean()
+    f = np.where(inside(X, Y, WINDOW) | (not ground), 0, 1)
     f[inside(X, Y, PAD_EDGE)] = 4
     a = PAD_EDGE
     for kind, w in BANDS:
@@ -88,13 +99,20 @@ def solve(thick, electrode, touched):
     pot = np.where(d >= 0, u[np.maximum(d, 0)], v)
     rx, tx = mark.ravel() == 3, mark.ravel() == 2
     flow = G * (pot[A] - pot[B])
-    return (EPS0 * (flow[rx[B]].sum() - flow[rx[A]].sum()), EPS0 * (flow[tx[A]].sum() - flow[tx[B]].sum()))
+    return (EPS0 * (flow[rx[B]].sum() - flow[rx[A]].sum()), EPS0 * (flow[tx[A]].sum() - flow[tx[B]].sum()), cover)
+
+
+def job(a):
+    thick, strip, ground = a
+    c0, own, cover = solve(thick - 0.07, strip, False, ground)
+    c1, _, _ = solve(thick - 0.07, strip, True, ground)
+    return (f"{thick:.1f} mm   {strip:.1f} mm   {'yes' if ground else 'no '}      {c0:.3f} pF    {c1:.3f} pF   "
+            f"{c1 - c0:+.3f} pF  {100 * (c1 / c0 - 1):+.0f} %   {100 * cover:.0f} %")
 
 
 if __name__ == "__main__":
-    print("board    electrode  untouched   touched   change   electrode to everything")
-    for t in [float(a) for a in sys.argv[1:]] or [0.8]:
-        for e in (ELECTRODE,):
-            c0, own = solve(t - 0.07, e, False)
-            c1, _ = solve(t - 0.07, e, True)
-            print(f"{t:.1f} mm   {e:.2f} mm    {c0:.3f} pF   {c1:.3f} pF   {100 * (c1 / c0 - 1):+.0f} %    {own:.2f} pF")
+    print("board    strip    front gnd  untouched   touched    change            window covered")
+    jobs = [(THICK, w, False) for w in [float(a) for a in sys.argv[1:]] or [STRIP]] + [(THICK, STRIP, True)]
+    with Pool(min(4, os.cpu_count())) as pool:
+        for line in pool.imap(job, jobs):
+            print(line, flush=True)

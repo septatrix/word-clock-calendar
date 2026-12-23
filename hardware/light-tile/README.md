@@ -1,4 +1,4 @@
-# Light tile, revision 0.3
+# Light tile: touch board revision 0.4, LED board revision 0.3
 
 KiCad 9 projects for the 100 × 100 mm light tile with gold hexagon pads
 (the design rendered by `blender/light.py` with `PAD=gold` on the `feat/blender-renders` branch).
@@ -11,7 +11,7 @@ A tile is a stack of two different two-layer boards, 3 mm apart:
 | Project | `everyday-touch` | `everyday-led` |
 | Job | 6 × 7 touch keys | 42 LEDs, 3 scan lines × 14 sinks |
 | Chips | IQS7211E | LP5864, TCA9544A |
-| Board | **0.8 mm**, matte black mask, gold (ENIG) | 1.6 mm, white mask to reflect light, any finish |
+| Board | 1.6 mm, matte black mask, gold (ENIG) | 1.6 mm, white mask to reflect light, any finish |
 | Parts on | the back only | the front, cable connectors on the rear |
 
 One central controller (for example an ESP32-S3) runs all tiles.
@@ -20,9 +20,13 @@ There is no firmware on a tile.
 ## Circuit
 
 - **Touch keys:** the gold pads and rings on the face are connected to nothing.
-  Behind each pad, on the back, sit two electrodes: a receiver half (rows) and a transmitter half (columns).
-  The pad couples them through the board, and a finger on the pad takes that coupling away.
-- **Bridges R14–R43:** 0 Ω resistors that carry the rows over the columns, so the board needs no vias.
+  On the back, a thin receiver strip (rows) runs behind each pad,
+  and the copper around the window is the transmitter (columns), hidden under the black mask.
+  The pad couples the two through the board, and a finger on the pad takes that coupling away.
+  The window stays almost clear for the light.
+  The back of Simone Giertz's Every Day Calendar looks like this too.
+- **Bridges R14–R49:** 0 Ω resistors at the tips of the hexagons.
+  They carry the rows over the columns, so the board needs no vias.
 - **Touch chip, IQS7211E:** reads the 6 × 7 matrix.
   Order code 002; the older 001 is not recommended for new designs.
 - **LED driver, LP5864:** runs in I²C mode.
@@ -52,18 +56,22 @@ A PH contact carries 2 A, so set the LED current limit with the number of chaine
 It carries only the gold artwork: no tracks and no vias.
 The only holes are those for the four screws.
 Their plating also connects the ground copper of the face, so the screws matter electrically.
+There is no ground copper on the face around the keys, because it would take two thirds of the signal.
+The gold dots there are connected to nothing.
+The edge of the ground copper runs around the key field and may show as a faint step in the black mask.
 
 `simulate_key.py` estimates the signal of a key with a small field solver:
 
-| Board | Untouched | Touched | Change |
-|---|---|---|---|
-| 0.8 mm | 0.45 pF | 0.11 pF | −75 % |
-| 1.6 mm | 0.28 pF | 0.16 pF | −43 % |
+| Touch board | Untouched | Touched | Change | Window covered on the back |
+|---|---|---|---|---|
+| Revision 0.4, 1.6 mm | 0.51 pF | 0.24 pF | −0.26 pF, −52 % | 8 % |
+| The same with ground on the face | 0.30 pF | 0.22 pF | −0.08 pF, −28 % | 8 % |
+| Revision 0.3, 0.8 mm, two large electrodes | 0.45 pF | 0.11 pF | −0.34 pF, −75 % | 42 % |
 
 The touch chip accepts 0.2 to 9 pF.
-The model treats the finger as a perfect ground connection and leaves out the tracks,
+The model treats the finger as a perfect ground connection and all columns as driven together,
 so the real change will be smaller.
-**Order this board in 0.8 mm**, not in the usual 1.6 mm.
+A wider receiver strip (`STRIP` in `design.py`) gives a little more signal and covers more of the window.
 
 ## Assembly
 
@@ -72,8 +80,7 @@ Its pins pass through the LED board and are soldered on the rear.
 Spacers are M2 × 3 mm.
 J2 and J3 are soldered by hand.
 A light grid (3D-printed walls between the cells) belongs into the 3 mm gap; it is not designed yet.
-It also has to support the thin touch board against bending,
-and needs notches at the wall crossings for the bridges, which are up to 0.55 mm high.
+It needs notches for the bridges between neighbouring keys, which are up to 0.55 mm high.
 
 ## Files
 
@@ -89,19 +96,18 @@ The rest needs KiCad 9; the official `kicad/kicad:9.0.9` container works for eve
 
 `check_stack.py` covers what DRC cannot see:
 LEDs behind their keys, the header meeting the same nets, facing parts fitting into the gap,
-no tracks or vias on the face, and copper in the light path.
+no tracks or vias on the face, complete copper frames around the keys, and copper in the light path.
 
 ## Open points before ordering
 
 - Review by a person, especially the chip pinouts and the footprint of the touch chip against the datasheets.
 - Touch sensitivity can only be settled on a prototype.
-  If it is too low, use a four-layer board with the electrodes on layer 2.
-- Brightness needs a prototype too: the electrodes now cover the area right in front of the LED,
-  so light reaches the rings only from the side and by reflection.
-  Smaller electrodes (`ELECTRODE` in `design.py`) let more light through but weaken the signal.
+  If it is too low, widen the receiver strip or use a thinner board.
+- Brightness needs a prototype too.
 - Light bleed between the cells.
 - Choose the LED part and check its polarity against the footprint (pad 1 = cathode).
 - No ESD arrays; the board itself insulates the electrodes from the finger.
+  The gold around the keys is not grounded, so test this on the prototype.
 - The rings are 0.15 mm at their narrowest and the gaps 0.17 mm; confirm with the board house.
 - The controller board and its firmware do not exist yet.
 

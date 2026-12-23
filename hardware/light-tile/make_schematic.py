@@ -22,6 +22,8 @@ LP = {"L": [("1", "VCC", "power_in"), None, None, ("15", "VLED", "power_in"), No
             ("11", "SW0", "output"), ("12", "SW1", "output"), ("13", "SW2", "output"), ("14", "SW3", "output")],
       "R": [(str(n), f"CS{i}", "output") for i, n in enumerate([2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24])]}
 
+REV = {"touch": "0.4", "led": "0.3"}
+
 
 def pin(num, name, kind, x, y, rot, length=2.54, hide=False):
     h = "(hide yes)" if hide else ""
@@ -65,7 +67,7 @@ def own_symbols():
     ring = hexa + ") (stroke (width 0.254) (type default)) (fill (type none)))"
     pad = "(circle (center 0 0) (radius 1.143) (stroke (width 0) (type default)) (fill (type outline)))"
     key = ('(symbol "TouchKey" (pin_numbers (hide yes)) (pin_names (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) '
-           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: receiver and transmitter behind a floating pad", 5.08)
+           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: receiver strip and transmitter frame behind a floating pad", 5.08)
            + f' (symbol "TouchKey_0_1" {ring} {pad})'
            + f' (symbol "TouchKey_1_1" {pin("1", "Y", "passive", 0, 5.08, 270, 3.937)} {pin("2", "X", "passive", -5.08, 0, 0)}) (embedded_fonts no))')
     return {"LP5864RSM": lp, "IQS7211E": iqs, "TouchKey": key}
@@ -272,7 +274,7 @@ def sheet(board, own):
             s, d = pos["1"], pos["2"]                          # pad on top, ring on the left
             yb, step = s[1] - 1.27, kd * 1.5
             wire((s[0], s[1]), (s[0], yb))
-            bridge = next((q for q in group("bridge") if c and q.nets["2"] == p.nets["1"] and r < ROWS - 1
+            bridge = next((q for q in group("bridge") if c and q.nets["2"] == p.nets["1"]
                            and q.nets["1"] == by[f"K{r * COLS + c}"].nets["1"]), None)
             if bridge:
                 place(bridge, s[0] - step + 12.7, yb, 90, ref_at=(-1.6, -2.0), val_at=(2.2, -2.0), custom=True)
@@ -315,7 +317,7 @@ def sheet(board, own):
         power(net, x + 5.08, py, "PWR_FLAG")
 
     out = (f'(kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "{ROOT}") (paper "{"A2" if board == "led" else "A3"}")\n'
-           f'(title_block (title "Everyday light tile, {board} board") (date "2026-12-23") (rev "0.3") '
+           f'(title_block (title "Everyday light tile, {board} board") (date "2026-12-23") (rev "{REV[board]}") '
            f'(comment 1 "Generated from parts.py"))\n'
            f'(lib_symbols\n' + "\n".join(libs.values()) + ")\n" + "\n".join(body)
            + '\n(sheet_instances (path "/" (page "1")))\n(embedded_fonts no)\n)\n')
