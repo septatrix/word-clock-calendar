@@ -1,0 +1,1402 @@
+(kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "911d0a1f-ae2f-585d-9dd0-6fca1cde3324") (paper "A3")
+(title_block (title "Everyday light tile, touch board") (date "2026-12-23") (rev "0.2") (comment 1 "Generated from parts.py"))
+(lib_symbols
+(symbol "everyday:TouchKey" (pin_numbers (hide yes)) (pin_names (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (property "Reference" "K" (at 0 5.08 0) (effects (font (size 1.27 1.27)))) (property "Value" "TouchKey" (at 0 2.54 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mutual-capacitance key: pad (receiver) inside rings (transmitter)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (symbol "TouchKey_0_1" (polyline (pts (xy 2.54 0) (xy 1.27 2.2) (xy -1.27 2.2) (xy -2.54 0) (xy -1.27 -2.2) (xy 1.27 -2.2) (xy 2.54 0)) (stroke (width 0.254) (type default)) (fill (type none))) (circle (center 0 0) (radius 1.143) (stroke (width 0) (type default)) (fill (type outline)))) (symbol "TouchKey_1_1" (pin passive line (at 0 5.08 270) (length 3.937) (name "Y" (effects (font (size 1.27 1.27)) )) (number "1" (effects (font (size 1.27 1.27))))) (pin passive line (at -5.08 0 0) (length 2.54) (name "X" (effects (font (size 1.27 1.27)) )) (number "2" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+(symbol "everyday:IQS7211E" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes) (property "Reference" "U" (at 0 22.86 0) (effects (font (size 1.27 1.27)))) (property "Value" "IQS7211E" (at 0 20.32 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "everyday:Azoteq_QFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "https://www.azoteq.com/images/stories/pdf/IQS7211E_Datasheet_v1.6.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "42-channel capacitive touch controller, I2C address 0x56, QFN-20" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (symbol "IQS7211E_0_1" (rectangle (start -12.7 17.78) (end 12.7 -17.78) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "IQS7211E_1_1" (pin power_in line (at -15.24 15.24 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)) )) (number "1" (effects (font (size 1.27 1.27))))) (pin power_out line (at -15.24 10.16 0) (length 2.54) (name "VREGD" (effects (font (size 1.27 1.27)) )) (number "2" (effects (font (size 1.27 1.27))))) (pin power_out line (at -15.24 7.62 0) (length 2.54) (name "VREGA" (effects (font (size 1.27 1.27)) )) (number "4" (effects (font (size 1.27 1.27))))) (pin input line (at -15.24 2.54 0) (length 2.54) (name "SCL" (effects (font (size 1.27 1.27)) )) (number "18" (effects (font (size 1.27 1.27))))) (pin bidirectional line (at -15.24 0.0 0) (length 2.54) (name "SDA" (effects (font (size 1.27 1.27)) )) (number "19" (effects (font (size 1.27 1.27))))) (pin open_collector line (at -15.24 -2.54 0) (length 2.54) (name "RDY/MCLR" (effects (font (size 1.27 1.27)) )) (number "20" (effects (font (size 1.27 1.27))))) (pin power_in line (at -15.24 -12.7 0) (length 2.54) (name "VSS" (effects (font (size 1.27 1.27)) )) (number "3" (effects (font (size 1.27 1.27))))) (pin passive line (at -15.24 -15.24 0) (length 2.54) (name "TAB" (effects (font (size 1.27 1.27)) )) (number "21" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 15.24 180) (length 2.54) (name "Rx0/Tx0" (effects (font (size 1.27 1.27)) )) (number "5" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 12.7 180) (length 2.54) (name "Rx1/Tx1" (effects (font (size 1.27 1.27)) )) (number "6" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 10.16 180) (length 2.54) (name "Rx2/Tx2" (effects (font (size 1.27 1.27)) )) (number "7" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 7.62 180) (length 2.54) (name "Rx3/Tx3" (effects (font (size 1.27 1.27)) )) (number "8" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 5.08 180) (length 2.54) (name "Rx4/Tx4" (effects (font (size 1.27 1.27)) )) (number "9" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 2.54 180) (length 2.54) (name "Rx5/Tx5" (effects (font (size 1.27 1.27)) )) (number "10" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 0.0 180) (length 2.54) (name "Rx6/Tx6" (effects (font (size 1.27 1.27)) )) (number "11" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -2.54 180) (length 2.54) (name "Rx7/Tx7" (effects (font (size 1.27 1.27)) )) (number "12" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -5.08 180) (length 2.54) (name "Tx8" (effects (font (size 1.27 1.27)) )) (number "13" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -7.62 180) (length 2.54) (name "Tx9" (effects (font (size 1.27 1.27)) )) (number "14" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -10.16 180) (length 2.54) (name "Tx10" (effects (font (size 1.27 1.27)) )) (number "15" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -12.7 180) (length 2.54) (name "Tx11" (effects (font (size 1.27 1.27)) )) (number "16" (effects (font (size 1.27 1.27))))) (pin passive line (at 15.24 -15.24 180) (length 2.54) (name "Tx12" (effects (font (size 1.27 1.27)) )) (number "17" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+(symbol "power:+3V3"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 0 3.556 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "+3V3_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "+3V3_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:GND"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:R_Small"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "R"
+			(at 0 0 90)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+			)
+		)
+		(property "Value" "R_Small"
+			(at 1.778 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "R resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "R_Small_0_1"
+			(rectangle
+				(start -0.762 1.778)
+				(end 0.762 -1.778)
+				(stroke
+					(width 0.2032)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_Small_1_1"
+			(pin passive line
+				(at 0 2.54 270)
+				(length 0.762)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 90)
+				(length 0.762)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:C_Small"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "C"
+			(at 0.254 1.778 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C_Small"
+			(at 0.254 -2.032 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "capacitor cap"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "C_Small_0_1"
+			(polyline
+				(pts
+					(xy -1.524 0.508) (xy 1.524 0.508)
+				)
+				(stroke
+					(width 0.3048)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.524 -0.508) (xy 1.524 -0.508)
+				)
+				(stroke
+					(width 0.3302)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_Small_1_1"
+			(pin passive line
+				(at 0 2.54 270)
+				(length 2.032)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 90)
+				(length 2.032)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Connector_Generic:Conn_01x05"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x05"
+			(at 0 -7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x05_1_1"
+			(rectangle
+				(start -1.27 6.35)
+				(end 1.27 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 5.08 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Mechanical:MountingHole_Pad"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(property "Reference" "H"
+			(at 0 6.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 0 4.445 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "mounting hole"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "MountingHole*Pad*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "MountingHole_Pad_0_1"
+			(circle
+				(center 0 1.27)
+				(radius 1.27)
+				(stroke
+					(width 1.27)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MountingHole_Pad_1_1"
+			(pin input line
+				(at 0 -2.54 90)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:PWR_FLAG"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	))
+(text "TOUCH MATRIX: pads = receivers (rows), rings = transmitters (columns)" (exclude_from_sim no) (at 168.5 30.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "b298b423-b359-5689-b36e-0ec5230b047d"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b181dcba-72cc-50ce-85be-aa761dc9ca06") (property "Reference" "K1" (at 195.58 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C1" (at 190.50 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "899600a7-a9d9-5abe-ab12-e37c8c3f99c8")) (pin "2" (uuid "e0c8b0e1-c8e7-524b-8e76-acf25441c417")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K1") (unit 1)))))
+(wire (pts (xy 190.50 55.88) (xy 190.50 54.61)) (stroke (width 0) (type default)) (uuid "d68d821e-ca5d-5748-a606-52809b16a039"))
+(wire (pts (xy 177.80 54.61) (xy 190.50 54.61)) (stroke (width 0) (type default)) (uuid "70b7656b-694c-52a3-a91d-13de438de0a8"))
+(wire (pts (xy 190.50 54.61) (xy 220.98 54.61)) (stroke (width 0) (type default)) (uuid "255bcdab-9d11-5c03-9424-2f7eae008f6b"))
+(wire (pts (xy 220.98 54.61) (xy 251.46 54.61)) (stroke (width 0) (type default)) (uuid "0c413cc4-6626-586c-a5f5-34b065eb65ea"))
+(wire (pts (xy 251.46 54.61) (xy 281.94 54.61)) (stroke (width 0) (type default)) (uuid "bb51db14-5833-5921-9562-bfb51f9d4937"))
+(wire (pts (xy 281.94 54.61) (xy 312.42 54.61)) (stroke (width 0) (type default)) (uuid "5ec47b30-71de-5d9e-8ff5-674e0287eb0b"))
+(wire (pts (xy 312.42 54.61) (xy 342.90 54.61)) (stroke (width 0) (type default)) (uuid "9b919fe7-f6da-5b73-993d-af3699e529c5"))
+(wire (pts (xy 342.90 54.61) (xy 373.38 54.61)) (stroke (width 0) (type default)) (uuid "f05eddbf-f18b-529f-a22d-fe4559accf25"))
+(label "ROW0" (at 177.80 54.61 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6681d25a-5a2a-5cc4-a9ba-97e3758e8f90"))
+(junction (at 190.50 54.61) (diameter 0) (color 0 0 0 0) (uuid "1c83aa10-400b-5c77-ac99-9a2ad44d6ff6"))
+(wire (pts (xy 185.42 60.96) (xy 184.15 60.96)) (stroke (width 0) (type default)) (uuid "68d8b407-2a96-5415-9fbe-620129fb2ead"))
+(wire (pts (xy 184.15 50.80) (xy 184.15 60.96)) (stroke (width 0) (type default)) (uuid "720911be-d988-5476-b840-8c13e0ac83ae"))
+(wire (pts (xy 184.15 60.96) (xy 184.15 81.28)) (stroke (width 0) (type default)) (uuid "3367bd9f-fd6c-563b-8d88-75b1fb3594eb"))
+(wire (pts (xy 184.15 81.28) (xy 184.15 101.60)) (stroke (width 0) (type default)) (uuid "dde08d2c-f722-562c-b0e6-968169972165"))
+(wire (pts (xy 184.15 101.60) (xy 184.15 121.92)) (stroke (width 0) (type default)) (uuid "f4876ea3-a91f-57ea-8809-21fc57dd215b"))
+(wire (pts (xy 184.15 121.92) (xy 184.15 142.24)) (stroke (width 0) (type default)) (uuid "1848d44e-e242-50d1-bfda-75e1caafbb99"))
+(wire (pts (xy 184.15 142.24) (xy 184.15 162.56)) (stroke (width 0) (type default)) (uuid "7be7d183-8dc3-5ee6-b688-bd87c1354a02"))
+(label "COL0" (at 184.15 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ae876098-7a54-5d23-b37e-4651150b70ca"))
+(junction (at 184.15 60.96) (diameter 0) (color 0 0 0 0) (uuid "9bff48f0-9667-5a26-9f87-4f36cbb80203"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "d7b304c6-1aef-5125-ac71-a0d47aa1fedf") (property "Reference" "K2" (at 226.06 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C2" (at 220.98 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "72ce0871-c319-5e1c-8827-3dba91446713")) (pin "2" (uuid "527ec784-c312-573e-aa4e-f6f742402bc5")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K2") (unit 1)))))
+(wire (pts (xy 220.98 55.88) (xy 220.98 54.61)) (stroke (width 0) (type default)) (uuid "f7d3f432-0624-50a0-a00a-f9264c01179c"))
+(junction (at 220.98 54.61) (diameter 0) (color 0 0 0 0) (uuid "28c65752-8aec-5db9-8923-4e516b7417a6"))
+(wire (pts (xy 215.90 60.96) (xy 214.63 60.96)) (stroke (width 0) (type default)) (uuid "c8abbefc-aacb-5780-88a4-d7651043ed61"))
+(wire (pts (xy 214.63 50.80) (xy 214.63 60.96)) (stroke (width 0) (type default)) (uuid "1ffd826c-dd95-5ff0-a9be-5be4c5968c3b"))
+(wire (pts (xy 214.63 60.96) (xy 214.63 81.28)) (stroke (width 0) (type default)) (uuid "8cd70ba2-c313-54cd-8cfa-88a0fa02ccc1"))
+(wire (pts (xy 214.63 81.28) (xy 214.63 101.60)) (stroke (width 0) (type default)) (uuid "6b363875-f208-508c-af81-fbd6baac37d9"))
+(wire (pts (xy 214.63 101.60) (xy 214.63 121.92)) (stroke (width 0) (type default)) (uuid "9e1efac6-0905-5201-bada-4db15ad21a78"))
+(wire (pts (xy 214.63 121.92) (xy 214.63 142.24)) (stroke (width 0) (type default)) (uuid "5df0e5fc-df66-5111-844a-b114ccefc3d0"))
+(wire (pts (xy 214.63 142.24) (xy 214.63 162.56)) (stroke (width 0) (type default)) (uuid "d68d6b83-da73-5056-9fa8-58a0c7523909"))
+(label "COL1" (at 214.63 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6531c7bd-3c7c-58eb-a3d4-70496d65bdd1"))
+(junction (at 214.63 60.96) (diameter 0) (color 0 0 0 0) (uuid "5fcd3766-4fe3-5d29-89a4-5c54be6ac369"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "07b2306a-fd40-5443-a9d1-24cf567064e2") (property "Reference" "K3" (at 256.54 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C3" (at 251.46 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "c3d11dd2-fa59-51c9-b24b-00bcdb615adc")) (pin "2" (uuid "bbb66781-0306-5631-91ce-1e54021fed8f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K3") (unit 1)))))
+(wire (pts (xy 251.46 55.88) (xy 251.46 54.61)) (stroke (width 0) (type default)) (uuid "7cabad6b-2739-5054-aee8-ddd09e5fc7be"))
+(junction (at 251.46 54.61) (diameter 0) (color 0 0 0 0) (uuid "92ae8624-cc72-5cdd-866d-5f759ec513ae"))
+(wire (pts (xy 246.38 60.96) (xy 245.11 60.96)) (stroke (width 0) (type default)) (uuid "069bdc7e-5e74-5abd-8415-aa6a7e4a44d7"))
+(wire (pts (xy 245.11 50.80) (xy 245.11 60.96)) (stroke (width 0) (type default)) (uuid "ba4197f8-c0e1-532c-9d88-7c22952161ad"))
+(wire (pts (xy 245.11 60.96) (xy 245.11 81.28)) (stroke (width 0) (type default)) (uuid "968d9cba-2e3e-536e-96d1-40c3c541aa83"))
+(wire (pts (xy 245.11 81.28) (xy 245.11 101.60)) (stroke (width 0) (type default)) (uuid "cf32001e-a185-5c04-8fa3-0fa832e35706"))
+(wire (pts (xy 245.11 101.60) (xy 245.11 121.92)) (stroke (width 0) (type default)) (uuid "92ee3d84-d960-5f52-bbdb-b8a49d458e62"))
+(wire (pts (xy 245.11 121.92) (xy 245.11 142.24)) (stroke (width 0) (type default)) (uuid "ba7bd05d-03e6-571d-92b8-e9cb933388e5"))
+(wire (pts (xy 245.11 142.24) (xy 245.11 162.56)) (stroke (width 0) (type default)) (uuid "7b2ffb53-5b3e-54e7-a4e0-81dd7b1dc666"))
+(label "COL2" (at 245.11 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "270a51dc-84f0-514e-97d3-c80f5b286399"))
+(junction (at 245.11 60.96) (diameter 0) (color 0 0 0 0) (uuid "030f47c9-2117-5947-8953-9f5d79e176fd"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "286c9012-0263-552b-a3bb-10b6a30505a3") (property "Reference" "K4" (at 287.02 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C4" (at 281.94 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "b86ca7b7-cd58-532a-8b11-c05760a4a5f3")) (pin "2" (uuid "7067a5d1-5104-55f7-8cc1-63a511846f1c")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K4") (unit 1)))))
+(wire (pts (xy 281.94 55.88) (xy 281.94 54.61)) (stroke (width 0) (type default)) (uuid "49d48917-93b1-5a8d-aecb-37fbdd78cc0a"))
+(junction (at 281.94 54.61) (diameter 0) (color 0 0 0 0) (uuid "d80ccc75-bbb1-5454-8483-a05a23dc946f"))
+(wire (pts (xy 276.86 60.96) (xy 275.59 60.96)) (stroke (width 0) (type default)) (uuid "35b980d5-b35c-5a9f-ab7d-303405ea3e5b"))
+(wire (pts (xy 275.59 50.80) (xy 275.59 60.96)) (stroke (width 0) (type default)) (uuid "c53f7018-9239-56c0-9c34-80925efaab8d"))
+(wire (pts (xy 275.59 60.96) (xy 275.59 81.28)) (stroke (width 0) (type default)) (uuid "9ad57484-2536-5b90-b29e-425bfa92f316"))
+(wire (pts (xy 275.59 81.28) (xy 275.59 101.60)) (stroke (width 0) (type default)) (uuid "be1bddfa-193c-5ef1-8358-08236e2f7178"))
+(wire (pts (xy 275.59 101.60) (xy 275.59 121.92)) (stroke (width 0) (type default)) (uuid "901b3f44-e536-54da-b721-7df2a0abeecc"))
+(wire (pts (xy 275.59 121.92) (xy 275.59 142.24)) (stroke (width 0) (type default)) (uuid "92fd6feb-a818-5249-a7af-3eab7565d139"))
+(wire (pts (xy 275.59 142.24) (xy 275.59 162.56)) (stroke (width 0) (type default)) (uuid "d503928d-c602-5458-9758-ec4d18ae9797"))
+(label "COL3" (at 275.59 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f947ab37-c71a-517e-896d-22587a7e2552"))
+(junction (at 275.59 60.96) (diameter 0) (color 0 0 0 0) (uuid "923f3229-c5e1-55c1-98eb-a1b9a00d710b"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "21e03996-b640-5675-9f0c-27eb880a9018") (property "Reference" "K5" (at 317.50 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C5" (at 312.42 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "0fcd8c62-16c6-55be-b575-398d1454a243")) (pin "2" (uuid "fe5526bc-fde7-5e0d-a7fa-f03b148170f3")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K5") (unit 1)))))
+(wire (pts (xy 312.42 55.88) (xy 312.42 54.61)) (stroke (width 0) (type default)) (uuid "bf45155d-d370-5150-abd7-6f84c36e4768"))
+(junction (at 312.42 54.61) (diameter 0) (color 0 0 0 0) (uuid "d1fd8d38-9533-53a7-b0ec-ad2c0a5fd177"))
+(wire (pts (xy 307.34 60.96) (xy 306.07 60.96)) (stroke (width 0) (type default)) (uuid "87b65bfd-cbcd-5b88-8ced-4d5bffbc03c1"))
+(wire (pts (xy 306.07 50.80) (xy 306.07 60.96)) (stroke (width 0) (type default)) (uuid "306eb65c-4fcb-51b2-a8b8-222744a66981"))
+(wire (pts (xy 306.07 60.96) (xy 306.07 81.28)) (stroke (width 0) (type default)) (uuid "0ae1ce52-ed68-5c3b-a55d-b48a6fcf3f43"))
+(wire (pts (xy 306.07 81.28) (xy 306.07 101.60)) (stroke (width 0) (type default)) (uuid "840ff2a1-7c8f-5750-ae22-50b5bd64d589"))
+(wire (pts (xy 306.07 101.60) (xy 306.07 121.92)) (stroke (width 0) (type default)) (uuid "2bdbcf83-4854-523e-9fe6-fe7aea6e9bd1"))
+(wire (pts (xy 306.07 121.92) (xy 306.07 142.24)) (stroke (width 0) (type default)) (uuid "ef397314-a5ce-5b07-aaa2-2b754b02d190"))
+(wire (pts (xy 306.07 142.24) (xy 306.07 162.56)) (stroke (width 0) (type default)) (uuid "460991c3-3195-5fb3-94ac-404d47212327"))
+(label "COL4" (at 306.07 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "0837dd4a-b444-5d06-910d-b769c0f2e243"))
+(junction (at 306.07 60.96) (diameter 0) (color 0 0 0 0) (uuid "27b00bd3-84a4-5c05-9573-041dae545b1c"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b7fec34b-769a-5dcd-b32b-5082955085e3") (property "Reference" "K6" (at 347.98 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C6" (at 342.90 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "03099fe4-b2f6-50bd-ab3a-870de3a6638b")) (pin "2" (uuid "89ac1b15-eea0-5b1c-b428-8e03643419a0")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K6") (unit 1)))))
+(wire (pts (xy 342.90 55.88) (xy 342.90 54.61)) (stroke (width 0) (type default)) (uuid "d530e5df-cd94-5d36-a220-8416d824c832"))
+(junction (at 342.90 54.61) (diameter 0) (color 0 0 0 0) (uuid "cf58291e-5a94-5c99-90aa-d58f0e85e359"))
+(wire (pts (xy 337.82 60.96) (xy 336.55 60.96)) (stroke (width 0) (type default)) (uuid "14e1a639-0c95-5d78-a4cd-34ac8014b9c2"))
+(wire (pts (xy 336.55 50.80) (xy 336.55 60.96)) (stroke (width 0) (type default)) (uuid "431debed-e9ae-59bc-818b-84b959f8ed4f"))
+(wire (pts (xy 336.55 60.96) (xy 336.55 81.28)) (stroke (width 0) (type default)) (uuid "54c3505c-8bb7-5054-96ab-4a40b508acce"))
+(wire (pts (xy 336.55 81.28) (xy 336.55 101.60)) (stroke (width 0) (type default)) (uuid "91f9acbb-8d16-50c6-8b40-bd361b35dd33"))
+(wire (pts (xy 336.55 101.60) (xy 336.55 121.92)) (stroke (width 0) (type default)) (uuid "92e0f6e2-3d0f-574c-9be4-6ecc59590fa2"))
+(wire (pts (xy 336.55 121.92) (xy 336.55 142.24)) (stroke (width 0) (type default)) (uuid "f4ce5611-dd8a-59ed-bc76-f0a1abc2fbbd"))
+(wire (pts (xy 336.55 142.24) (xy 336.55 162.56)) (stroke (width 0) (type default)) (uuid "c43fcff6-a854-5995-aab7-19314e20b31f"))
+(label "COL5" (at 336.55 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "45625a1b-56ed-537b-bf0d-14f9efd49473"))
+(junction (at 336.55 60.96) (diameter 0) (color 0 0 0 0) (uuid "59402b8f-1a79-5900-93de-565fd64117f3"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 60.96 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4f186ddb-a039-5901-80c6-1dc138da2af9") (property "Reference" "K7" (at 378.46 62.23 0) (effects (font (size 1.27 1.27)))) (property "Value" "R1 C7" (at 373.38 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "609e3264-1cc1-5d55-a1b8-427654102fdd")) (pin "2" (uuid "aec204fd-8ada-5835-af30-6c6353df2f50")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K7") (unit 1)))))
+(wire (pts (xy 373.38 55.88) (xy 373.38 54.61)) (stroke (width 0) (type default)) (uuid "ed4b8b30-6939-5127-8343-3ba8c2bca1e3"))
+(wire (pts (xy 368.30 60.96) (xy 367.03 60.96)) (stroke (width 0) (type default)) (uuid "9534d338-9afe-5d89-bccf-191638ae9cd7"))
+(wire (pts (xy 367.03 50.80) (xy 367.03 60.96)) (stroke (width 0) (type default)) (uuid "1ece9e29-7f9a-5d94-bd44-11ef2eed3997"))
+(wire (pts (xy 367.03 60.96) (xy 367.03 81.28)) (stroke (width 0) (type default)) (uuid "563fe83f-9309-5f20-a974-146edfcec118"))
+(wire (pts (xy 367.03 81.28) (xy 367.03 101.60)) (stroke (width 0) (type default)) (uuid "f4c5157a-2ba2-5f26-b5b6-9965c36030b9"))
+(wire (pts (xy 367.03 101.60) (xy 367.03 121.92)) (stroke (width 0) (type default)) (uuid "ce92e6e9-bcc2-5a98-9260-bcbc9bdabc56"))
+(wire (pts (xy 367.03 121.92) (xy 367.03 142.24)) (stroke (width 0) (type default)) (uuid "ae2f4a11-d111-5b13-a14a-0acf63705773"))
+(wire (pts (xy 367.03 142.24) (xy 367.03 162.56)) (stroke (width 0) (type default)) (uuid "3d1fe0c3-7d4a-5b99-85ad-415b4b71ff16"))
+(label "COL6" (at 367.03 50.80 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "764142b9-fbe2-50aa-8679-ec5146e4d1d4"))
+(junction (at 367.03 60.96) (diameter 0) (color 0 0 0 0) (uuid "69f6bb98-e334-5653-be06-45126ffbd9b4"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "55e85c28-7c5e-584c-ab36-65cbc0d33a19") (property "Reference" "K8" (at 195.58 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C1" (at 190.50 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "fb640b33-312d-5c5e-95dd-6edd91919c2d")) (pin "2" (uuid "348634ac-f410-549d-9ddf-b49d608c9916")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K8") (unit 1)))))
+(wire (pts (xy 190.50 76.20) (xy 190.50 74.93)) (stroke (width 0) (type default)) (uuid "2c1cfbca-0613-5665-9450-bbd3dcea50ff"))
+(wire (pts (xy 177.80 74.93) (xy 190.50 74.93)) (stroke (width 0) (type default)) (uuid "556e2ddd-1592-5cca-9060-da02ecd70cd9"))
+(wire (pts (xy 190.50 74.93) (xy 220.98 74.93)) (stroke (width 0) (type default)) (uuid "f7edd4c5-fb24-571b-bfd2-75b0b7171c90"))
+(wire (pts (xy 220.98 74.93) (xy 251.46 74.93)) (stroke (width 0) (type default)) (uuid "625a3d63-ee46-5748-bf4c-779224e93159"))
+(wire (pts (xy 251.46 74.93) (xy 281.94 74.93)) (stroke (width 0) (type default)) (uuid "7218fe23-0346-5450-9929-c0ccb2e61ae7"))
+(wire (pts (xy 281.94 74.93) (xy 312.42 74.93)) (stroke (width 0) (type default)) (uuid "feb39607-3767-53e8-b248-eb2ae2574342"))
+(wire (pts (xy 312.42 74.93) (xy 342.90 74.93)) (stroke (width 0) (type default)) (uuid "74bdfc31-10c1-5a9e-b926-bbfa01ef71bc"))
+(wire (pts (xy 342.90 74.93) (xy 373.38 74.93)) (stroke (width 0) (type default)) (uuid "686abfc0-0db7-5d1f-a8ca-89d6ce2343f0"))
+(label "ROW1" (at 177.80 74.93 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "587686f6-da7e-52bd-a989-e2ef71f2c405"))
+(junction (at 190.50 74.93) (diameter 0) (color 0 0 0 0) (uuid "84aeebea-324c-5747-89ee-59973b1a8104"))
+(wire (pts (xy 185.42 81.28) (xy 184.15 81.28)) (stroke (width 0) (type default)) (uuid "eb1a504d-15f4-5def-ae8f-4a8cabab3098"))
+(junction (at 184.15 81.28) (diameter 0) (color 0 0 0 0) (uuid "d55b18be-4c6a-555b-bd99-0e2126381012"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "5cdb64b0-ad52-5e9f-93ef-79aa67d986d2") (property "Reference" "K9" (at 226.06 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C2" (at 220.98 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "0b26d7f4-fe7e-5638-925c-963957898bda")) (pin "2" (uuid "63f305a3-21e3-56d3-9c62-90cf3bb5e704")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K9") (unit 1)))))
+(wire (pts (xy 220.98 76.20) (xy 220.98 74.93)) (stroke (width 0) (type default)) (uuid "e4eb498d-575b-5113-b8cf-720f9131d0f0"))
+(junction (at 220.98 74.93) (diameter 0) (color 0 0 0 0) (uuid "3e9c2aae-0f45-563b-96b0-b390e50eefe0"))
+(wire (pts (xy 215.90 81.28) (xy 214.63 81.28)) (stroke (width 0) (type default)) (uuid "c7811828-3f34-56f8-8b5c-0b62a0f92e92"))
+(junction (at 214.63 81.28) (diameter 0) (color 0 0 0 0) (uuid "4d916faa-17af-542a-b2a9-0333e2048f27"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "18715238-940c-5d32-8cd6-ee2f26e96bc1") (property "Reference" "K10" (at 256.54 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C3" (at 251.46 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "b0d1ded2-3933-515b-a818-588e87629516")) (pin "2" (uuid "3bb0147c-5749-54e3-b026-2ef7da62b1da")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K10") (unit 1)))))
+(wire (pts (xy 251.46 76.20) (xy 251.46 74.93)) (stroke (width 0) (type default)) (uuid "40e7719e-34b3-5475-8937-2edf7613f8b2"))
+(junction (at 251.46 74.93) (diameter 0) (color 0 0 0 0) (uuid "ccb13b85-43cc-5949-b457-cc1cebfe0b0a"))
+(wire (pts (xy 246.38 81.28) (xy 245.11 81.28)) (stroke (width 0) (type default)) (uuid "72fefc58-2566-5e23-9185-f591fd2a9559"))
+(junction (at 245.11 81.28) (diameter 0) (color 0 0 0 0) (uuid "f9b07654-6316-5c46-99ad-b04c2db4083c"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "7987ac41-809e-540a-9002-683f531fc8ec") (property "Reference" "K11" (at 287.02 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C4" (at 281.94 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "266f7a18-78a7-5245-9af1-f6948959e283")) (pin "2" (uuid "126a51a9-b918-561a-8e81-911a09f8e43b")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K11") (unit 1)))))
+(wire (pts (xy 281.94 76.20) (xy 281.94 74.93)) (stroke (width 0) (type default)) (uuid "83332777-094d-5193-9ba8-181fccc9d343"))
+(junction (at 281.94 74.93) (diameter 0) (color 0 0 0 0) (uuid "c4698d4f-f713-5214-b304-188477d72a21"))
+(wire (pts (xy 276.86 81.28) (xy 275.59 81.28)) (stroke (width 0) (type default)) (uuid "ced6d8ba-040f-5267-950a-acc3eaccbd99"))
+(junction (at 275.59 81.28) (diameter 0) (color 0 0 0 0) (uuid "c7e4fc22-057d-532d-850c-bde14e320279"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "112014b9-3271-5921-b56e-2222a6b1da3e") (property "Reference" "K12" (at 317.50 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C5" (at 312.42 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "d805316e-d950-5755-bde2-d556807d4634")) (pin "2" (uuid "585b3c6a-6192-5623-940f-cca709985e74")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K12") (unit 1)))))
+(wire (pts (xy 312.42 76.20) (xy 312.42 74.93)) (stroke (width 0) (type default)) (uuid "00bb5492-1772-5fe6-9984-4fc062b7c944"))
+(junction (at 312.42 74.93) (diameter 0) (color 0 0 0 0) (uuid "4f84a7e5-ae1d-5eac-9643-11906edeadb0"))
+(wire (pts (xy 307.34 81.28) (xy 306.07 81.28)) (stroke (width 0) (type default)) (uuid "ce6c8f09-8cb5-5189-8e1e-060af03dcc79"))
+(junction (at 306.07 81.28) (diameter 0) (color 0 0 0 0) (uuid "8651688f-c026-5282-9b1c-280bed077aaa"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e0741c22-0bfb-5c55-a6d2-d40370366662") (property "Reference" "K13" (at 347.98 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C6" (at 342.90 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "156940ab-8eed-5c58-ad00-e199d2a29203")) (pin "2" (uuid "f8866e5f-384b-57ff-b4d7-63842dbbcd91")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K13") (unit 1)))))
+(wire (pts (xy 342.90 76.20) (xy 342.90 74.93)) (stroke (width 0) (type default)) (uuid "18985065-f707-57a6-8fac-f35a2031c0f9"))
+(junction (at 342.90 74.93) (diameter 0) (color 0 0 0 0) (uuid "dbc52389-2880-5d8a-a1ce-1914e60c70a9"))
+(wire (pts (xy 337.82 81.28) (xy 336.55 81.28)) (stroke (width 0) (type default)) (uuid "552d6dbb-d4ee-56c6-8eda-5acd6b09105e"))
+(junction (at 336.55 81.28) (diameter 0) (color 0 0 0 0) (uuid "0f223950-f69a-5426-9c99-caa88365f241"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 81.28 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e3a81c56-32f3-5b8c-9d87-dabfeff11965") (property "Reference" "K14" (at 378.46 82.55 0) (effects (font (size 1.27 1.27)))) (property "Value" "R2 C7" (at 373.38 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "f5b2ba09-ec93-5a8a-a2d7-f1b00cbfdfed")) (pin "2" (uuid "4dfb876f-f5a6-5d9e-80a3-60d0f40f9ded")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K14") (unit 1)))))
+(wire (pts (xy 373.38 76.20) (xy 373.38 74.93)) (stroke (width 0) (type default)) (uuid "de63a607-8b95-58ca-b628-7e94be353486"))
+(wire (pts (xy 368.30 81.28) (xy 367.03 81.28)) (stroke (width 0) (type default)) (uuid "133ed944-bb7e-54ea-9ab6-8401e2e0ff90"))
+(junction (at 367.03 81.28) (diameter 0) (color 0 0 0 0) (uuid "bab482aa-bd39-534a-a624-d6b251d44217"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "95255940-ba3d-5a37-84d0-438120aa0fa3") (property "Reference" "K15" (at 195.58 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C1" (at 190.50 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "25858b9f-ea39-5e95-9913-b26d03a0385d")) (pin "2" (uuid "5c8114e0-99b6-5c5b-b70e-3336d2989670")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K15") (unit 1)))))
+(wire (pts (xy 190.50 96.52) (xy 190.50 95.25)) (stroke (width 0) (type default)) (uuid "8711f27b-eaf3-51ad-87b7-a18f68251e03"))
+(wire (pts (xy 177.80 95.25) (xy 190.50 95.25)) (stroke (width 0) (type default)) (uuid "ba698dc4-0724-5518-a728-803ec48ac401"))
+(wire (pts (xy 190.50 95.25) (xy 220.98 95.25)) (stroke (width 0) (type default)) (uuid "f6ed0f77-9d08-5763-8910-08994ad82630"))
+(wire (pts (xy 220.98 95.25) (xy 251.46 95.25)) (stroke (width 0) (type default)) (uuid "14a08ee5-02be-5f69-af58-434a2ed2c103"))
+(wire (pts (xy 251.46 95.25) (xy 281.94 95.25)) (stroke (width 0) (type default)) (uuid "c00c7bfb-daf0-590e-8945-d11c3367fe45"))
+(wire (pts (xy 281.94 95.25) (xy 312.42 95.25)) (stroke (width 0) (type default)) (uuid "99a0755e-0344-5e21-866e-4cc607639f09"))
+(wire (pts (xy 312.42 95.25) (xy 342.90 95.25)) (stroke (width 0) (type default)) (uuid "23e74808-bc2d-5206-ae96-545890d7c0ea"))
+(wire (pts (xy 342.90 95.25) (xy 373.38 95.25)) (stroke (width 0) (type default)) (uuid "70187e2a-2102-5e8b-a35c-50a22da73fb9"))
+(label "ROW2" (at 177.80 95.25 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5908f14d-1265-5d8d-931f-513bc2240cec"))
+(junction (at 190.50 95.25) (diameter 0) (color 0 0 0 0) (uuid "3328e2ba-b89e-5a6e-9887-6737aaceaaaf"))
+(wire (pts (xy 185.42 101.60) (xy 184.15 101.60)) (stroke (width 0) (type default)) (uuid "0f012287-c4d7-588c-a059-410043bac59c"))
+(junction (at 184.15 101.60) (diameter 0) (color 0 0 0 0) (uuid "868f3140-404a-563b-9415-24f4420d4f97"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "c14c15fe-b47e-5186-ba9a-1af074bec5c6") (property "Reference" "K16" (at 226.06 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C2" (at 220.98 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "e6d1bd3c-ab92-5801-b3e5-e34946c2d7bc")) (pin "2" (uuid "11101068-bd38-5041-95a1-add2ec7050ff")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K16") (unit 1)))))
+(wire (pts (xy 220.98 96.52) (xy 220.98 95.25)) (stroke (width 0) (type default)) (uuid "371bd5b4-8e81-5300-8934-10f3101c4ff0"))
+(junction (at 220.98 95.25) (diameter 0) (color 0 0 0 0) (uuid "67ca7d1b-fe88-5a5c-b44d-879003b7f305"))
+(wire (pts (xy 215.90 101.60) (xy 214.63 101.60)) (stroke (width 0) (type default)) (uuid "210e1b01-7a98-5c27-8550-32a4e2a0b2b6"))
+(junction (at 214.63 101.60) (diameter 0) (color 0 0 0 0) (uuid "6765b645-2ccc-537d-8c3d-d895ff1eba08"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6223d7bd-ec19-5fa7-8859-1e9980a99e24") (property "Reference" "K17" (at 256.54 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C3" (at 251.46 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "010bc9b5-7923-51ee-a1ad-f7ed6d0052df")) (pin "2" (uuid "ff749d40-b788-5c8f-abbb-8cccb459a600")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K17") (unit 1)))))
+(wire (pts (xy 251.46 96.52) (xy 251.46 95.25)) (stroke (width 0) (type default)) (uuid "062f6b7e-2edb-5a20-9994-134dcb274b80"))
+(junction (at 251.46 95.25) (diameter 0) (color 0 0 0 0) (uuid "475d80b5-a186-52e5-b761-6344f7961290"))
+(wire (pts (xy 246.38 101.60) (xy 245.11 101.60)) (stroke (width 0) (type default)) (uuid "46dd0a62-591c-583e-8c18-a1b50bb38439"))
+(junction (at 245.11 101.60) (diameter 0) (color 0 0 0 0) (uuid "78635287-6456-5a0b-a3a0-4f72b1da84e1"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4f154ec3-1873-5ad5-bb81-82504e2a0734") (property "Reference" "K18" (at 287.02 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C4" (at 281.94 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "47af67a7-3696-54ed-aec5-973c6b997951")) (pin "2" (uuid "9784b5c2-a16c-52f6-9eff-f976adeb1264")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K18") (unit 1)))))
+(wire (pts (xy 281.94 96.52) (xy 281.94 95.25)) (stroke (width 0) (type default)) (uuid "97080af0-573b-5be3-8404-ffeced8a924c"))
+(junction (at 281.94 95.25) (diameter 0) (color 0 0 0 0) (uuid "432982d0-ff77-5203-b785-6d59ce3cb545"))
+(wire (pts (xy 276.86 101.60) (xy 275.59 101.60)) (stroke (width 0) (type default)) (uuid "d2b0a77a-7afd-5a5b-9038-2b7cb4fd06cf"))
+(junction (at 275.59 101.60) (diameter 0) (color 0 0 0 0) (uuid "c26e1e9a-b25d-537b-a93c-a7c9df332954"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "67b17c65-8f88-5bac-88a3-f6706d5997be") (property "Reference" "K19" (at 317.50 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C5" (at 312.42 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "bf365f93-a25b-5e5d-9bcb-82771ceabda0")) (pin "2" (uuid "ecef3dc4-ffae-55a8-9ab5-c1b8efb48bb3")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K19") (unit 1)))))
+(wire (pts (xy 312.42 96.52) (xy 312.42 95.25)) (stroke (width 0) (type default)) (uuid "df53e71d-b61f-57f7-8a2d-b41329ca75ce"))
+(junction (at 312.42 95.25) (diameter 0) (color 0 0 0 0) (uuid "2f6f2cd8-0c2e-5a89-8eec-7c5564dfc8d4"))
+(wire (pts (xy 307.34 101.60) (xy 306.07 101.60)) (stroke (width 0) (type default)) (uuid "2723e5b7-f1d7-5f14-9b48-0e3222d69d28"))
+(junction (at 306.07 101.60) (diameter 0) (color 0 0 0 0) (uuid "a66bc1c2-b54e-5192-9a38-c45de0e80a34"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "03a264ce-0748-5ad7-8d55-30ee68ae8645") (property "Reference" "K20" (at 347.98 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C6" (at 342.90 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "f8a91c5b-7279-5a71-be4e-df23a2e34da9")) (pin "2" (uuid "f0ea06a7-ccf3-5769-8c52-60cd81ce24df")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K20") (unit 1)))))
+(wire (pts (xy 342.90 96.52) (xy 342.90 95.25)) (stroke (width 0) (type default)) (uuid "678d02c2-7a30-5bb1-87f8-7214c04c21e9"))
+(junction (at 342.90 95.25) (diameter 0) (color 0 0 0 0) (uuid "2217b66f-aa8e-5beb-8440-45c161d739a7"))
+(wire (pts (xy 337.82 101.60) (xy 336.55 101.60)) (stroke (width 0) (type default)) (uuid "5a74cf5e-45ab-593b-a74f-b86b40659571"))
+(junction (at 336.55 101.60) (diameter 0) (color 0 0 0 0) (uuid "3faf76f4-38b4-5573-8f37-308a5bb350dd"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 101.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "12e1f307-6976-5645-9c06-6376ad129cd4") (property "Reference" "K21" (at 378.46 102.87 0) (effects (font (size 1.27 1.27)))) (property "Value" "R3 C7" (at 373.38 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "09bbc1a9-71b2-5ee6-a768-f08e97d6de14")) (pin "2" (uuid "ae5d4852-994e-52e1-b188-7f513ddcb480")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K21") (unit 1)))))
+(wire (pts (xy 373.38 96.52) (xy 373.38 95.25)) (stroke (width 0) (type default)) (uuid "593b2c83-8d06-5d64-b252-d722add0f5e8"))
+(wire (pts (xy 368.30 101.60) (xy 367.03 101.60)) (stroke (width 0) (type default)) (uuid "9397b630-aadf-546d-a020-7fb4c1132851"))
+(junction (at 367.03 101.60) (diameter 0) (color 0 0 0 0) (uuid "a7d58c81-703a-5d23-8fee-06f292790a49"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b2962181-f882-5751-a46a-2c60daea9234") (property "Reference" "K22" (at 195.58 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C1" (at 190.50 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "651aec80-c704-5cb8-a93b-2e761cedb1e2")) (pin "2" (uuid "34b9c475-0d5d-52d8-840f-82c54479475d")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K22") (unit 1)))))
+(wire (pts (xy 190.50 116.84) (xy 190.50 115.57)) (stroke (width 0) (type default)) (uuid "6644dd7f-d286-5d9b-966c-49e18cc8830c"))
+(wire (pts (xy 177.80 115.57) (xy 190.50 115.57)) (stroke (width 0) (type default)) (uuid "be6a45e5-f1dc-5db9-9ecd-2a0151460edb"))
+(wire (pts (xy 190.50 115.57) (xy 220.98 115.57)) (stroke (width 0) (type default)) (uuid "21af8428-2540-5965-a23f-5205d2aa847d"))
+(wire (pts (xy 220.98 115.57) (xy 251.46 115.57)) (stroke (width 0) (type default)) (uuid "51759ccd-6d8d-5baa-9af3-bff6af58ce3e"))
+(wire (pts (xy 251.46 115.57) (xy 281.94 115.57)) (stroke (width 0) (type default)) (uuid "d70f48d4-61dd-5b03-93c4-258b3be537f5"))
+(wire (pts (xy 281.94 115.57) (xy 312.42 115.57)) (stroke (width 0) (type default)) (uuid "188cf523-4868-5fab-a220-b3f701dc1b57"))
+(wire (pts (xy 312.42 115.57) (xy 342.90 115.57)) (stroke (width 0) (type default)) (uuid "71599174-b5d5-5277-b772-611da3e20423"))
+(wire (pts (xy 342.90 115.57) (xy 373.38 115.57)) (stroke (width 0) (type default)) (uuid "9d9811fc-1805-5677-8c69-5e3e5d9f364b"))
+(label "ROW3" (at 177.80 115.57 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a1ba40f0-b5f1-5249-89b1-7544bb934319"))
+(junction (at 190.50 115.57) (diameter 0) (color 0 0 0 0) (uuid "f3747625-d271-5ddd-b0dc-b2131b381630"))
+(wire (pts (xy 185.42 121.92) (xy 184.15 121.92)) (stroke (width 0) (type default)) (uuid "31f614b4-9868-53e2-907a-13487757446a"))
+(junction (at 184.15 121.92) (diameter 0) (color 0 0 0 0) (uuid "b0afe165-cef8-5a4f-a5ba-b7639fcc527b"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "121d1704-7a95-542c-bbb9-6a5cc00002fb") (property "Reference" "K23" (at 226.06 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C2" (at 220.98 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "fc54c1be-dc8c-51dc-8c42-661ac54757b8")) (pin "2" (uuid "dc636b04-8ee1-5896-8296-07305499a72c")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K23") (unit 1)))))
+(wire (pts (xy 220.98 116.84) (xy 220.98 115.57)) (stroke (width 0) (type default)) (uuid "772fdc20-288f-5118-b7ac-c92574ed1ddd"))
+(junction (at 220.98 115.57) (diameter 0) (color 0 0 0 0) (uuid "133cc93b-0b16-5f92-9843-f566fb9bd05c"))
+(wire (pts (xy 215.90 121.92) (xy 214.63 121.92)) (stroke (width 0) (type default)) (uuid "7fab731a-8b12-51ba-9666-ba716406d1e4"))
+(junction (at 214.63 121.92) (diameter 0) (color 0 0 0 0) (uuid "d888f9a1-4c21-5b65-940d-26539e024b7c"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e0d1b363-d1fd-50e3-b752-2ff791e5e5de") (property "Reference" "K24" (at 256.54 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C3" (at 251.46 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "6bd5f967-66e6-5deb-8cd0-929b6d61dbc4")) (pin "2" (uuid "8f178480-9f9d-5831-bc09-cce72f9df5a5")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K24") (unit 1)))))
+(wire (pts (xy 251.46 116.84) (xy 251.46 115.57)) (stroke (width 0) (type default)) (uuid "1ee7059a-b3c6-5df2-9b95-08427009c402"))
+(junction (at 251.46 115.57) (diameter 0) (color 0 0 0 0) (uuid "4d70c1b3-9f28-5176-8560-44ed385ed8ee"))
+(wire (pts (xy 246.38 121.92) (xy 245.11 121.92)) (stroke (width 0) (type default)) (uuid "438123b1-fbaf-54bf-b984-bc99f493132c"))
+(junction (at 245.11 121.92) (diameter 0) (color 0 0 0 0) (uuid "1969dfe8-8214-5d67-a22d-400cf57ca855"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "c3d30b6d-941a-5e48-8512-da532e9ca1d1") (property "Reference" "K25" (at 287.02 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C4" (at 281.94 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "f2fb5589-9681-5bc2-bcde-38faf22a748b")) (pin "2" (uuid "828e4913-e813-5be6-b6c7-9da20131e6af")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K25") (unit 1)))))
+(wire (pts (xy 281.94 116.84) (xy 281.94 115.57)) (stroke (width 0) (type default)) (uuid "57a59b1c-1482-5ad8-b518-37da268d8ca7"))
+(junction (at 281.94 115.57) (diameter 0) (color 0 0 0 0) (uuid "fe6070c8-d511-5347-8205-6c40d9e87e4b"))
+(wire (pts (xy 276.86 121.92) (xy 275.59 121.92)) (stroke (width 0) (type default)) (uuid "dc7c41ef-e807-5a4b-96f5-bad76707832d"))
+(junction (at 275.59 121.92) (diameter 0) (color 0 0 0 0) (uuid "c0b95e41-e617-5bdd-a77f-3ceef03f8bc3"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "83bdd96f-ea6f-5938-8b55-7e603f8059b0") (property "Reference" "K26" (at 317.50 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C5" (at 312.42 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "25b3b2e7-a6db-5c55-be22-bdf39c8c885c")) (pin "2" (uuid "64f0b6a1-0257-5582-b44c-c2df1e9192d1")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K26") (unit 1)))))
+(wire (pts (xy 312.42 116.84) (xy 312.42 115.57)) (stroke (width 0) (type default)) (uuid "7900933a-74ea-5ad6-a199-fd83d13aaa92"))
+(junction (at 312.42 115.57) (diameter 0) (color 0 0 0 0) (uuid "e4984690-18ce-5e32-88f7-3847cf6e3f7a"))
+(wire (pts (xy 307.34 121.92) (xy 306.07 121.92)) (stroke (width 0) (type default)) (uuid "aa902bcb-e5a5-5d1b-8f34-2d7549da25ec"))
+(junction (at 306.07 121.92) (diameter 0) (color 0 0 0 0) (uuid "e7a227e7-7534-5bc4-a78b-e4b1a1a3a099"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "f755a933-80ca-5284-a5bf-56d7f6e1f694") (property "Reference" "K27" (at 347.98 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C6" (at 342.90 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "ca80bc3c-a40b-5ad3-8347-58af3c6e56ea")) (pin "2" (uuid "4b86a365-8fbc-5c5f-94f2-67b1702a6272")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K27") (unit 1)))))
+(wire (pts (xy 342.90 116.84) (xy 342.90 115.57)) (stroke (width 0) (type default)) (uuid "83ae9a6f-37d8-5ba1-87df-6bc2685171ff"))
+(junction (at 342.90 115.57) (diameter 0) (color 0 0 0 0) (uuid "29ac4aa0-8881-56a5-96fd-de0fab31dee2"))
+(wire (pts (xy 337.82 121.92) (xy 336.55 121.92)) (stroke (width 0) (type default)) (uuid "03474a6f-c997-5173-b3b4-93976b80b780"))
+(junction (at 336.55 121.92) (diameter 0) (color 0 0 0 0) (uuid "9070bb12-8db2-5815-b5cd-61e98b164795"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 121.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "42adff02-426f-514b-9764-d1030db1aff5") (property "Reference" "K28" (at 378.46 123.19 0) (effects (font (size 1.27 1.27)))) (property "Value" "R4 C7" (at 373.38 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "af2c3493-89fc-5e74-8490-f947b627082c")) (pin "2" (uuid "c9d1a69f-4a20-5e93-b30a-e2f3d9798c78")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K28") (unit 1)))))
+(wire (pts (xy 373.38 116.84) (xy 373.38 115.57)) (stroke (width 0) (type default)) (uuid "e94ff13a-1163-5eb0-b7f9-b65bdceb78a2"))
+(wire (pts (xy 368.30 121.92) (xy 367.03 121.92)) (stroke (width 0) (type default)) (uuid "47a36485-c3f6-580d-809c-f780b68d2685"))
+(junction (at 367.03 121.92) (diameter 0) (color 0 0 0 0) (uuid "ce5a3692-3788-537b-8669-10f28bb1ac7e"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "1d825af3-e747-51ab-95f0-e9240e173db8") (property "Reference" "K29" (at 195.58 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C1" (at 190.50 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "572ac876-8d61-5ac6-a023-8d528ed8422a")) (pin "2" (uuid "e1c3f48d-471a-50a9-9f52-5cd84ddf1ebd")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K29") (unit 1)))))
+(wire (pts (xy 190.50 137.16) (xy 190.50 135.89)) (stroke (width 0) (type default)) (uuid "ff95ffa8-7469-5f18-91d4-fa4376eea8ed"))
+(wire (pts (xy 177.80 135.89) (xy 190.50 135.89)) (stroke (width 0) (type default)) (uuid "663f369f-f1b7-54fb-a655-63d943488c27"))
+(wire (pts (xy 190.50 135.89) (xy 220.98 135.89)) (stroke (width 0) (type default)) (uuid "6f2170d3-db98-576d-bd0a-bed7b50f4b41"))
+(wire (pts (xy 220.98 135.89) (xy 251.46 135.89)) (stroke (width 0) (type default)) (uuid "27528367-e0a4-51a1-9f9e-c1b0df826af0"))
+(wire (pts (xy 251.46 135.89) (xy 281.94 135.89)) (stroke (width 0) (type default)) (uuid "f08529cb-910b-5e26-afda-8f59066fa5ca"))
+(wire (pts (xy 281.94 135.89) (xy 312.42 135.89)) (stroke (width 0) (type default)) (uuid "3ce0bfd6-20a7-50eb-8c85-062a1efae4a1"))
+(wire (pts (xy 312.42 135.89) (xy 342.90 135.89)) (stroke (width 0) (type default)) (uuid "b0a9df1a-91ef-5d74-837d-f0b01f9331f0"))
+(wire (pts (xy 342.90 135.89) (xy 373.38 135.89)) (stroke (width 0) (type default)) (uuid "a22d4142-4273-58ec-a63e-dce67b72162f"))
+(label "ROW4" (at 177.80 135.89 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "e3e9f19e-21fb-530b-8533-3ac4219f1844"))
+(junction (at 190.50 135.89) (diameter 0) (color 0 0 0 0) (uuid "e0135286-ec7c-5686-8b9c-32bad0158663"))
+(wire (pts (xy 185.42 142.24) (xy 184.15 142.24)) (stroke (width 0) (type default)) (uuid "d559cc5b-67cc-58bb-ba73-6786abc779b4"))
+(junction (at 184.15 142.24) (diameter 0) (color 0 0 0 0) (uuid "3cc5c142-fb16-5a49-9cb0-88b175d532ee"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "10eb0438-f65d-5dd2-a0ba-a558d8faaef6") (property "Reference" "K30" (at 226.06 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C2" (at 220.98 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "d171670f-700c-59b2-a4e8-5b71c031512a")) (pin "2" (uuid "aaf677c6-dedd-5aa6-aec5-40dcb4351ad8")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K30") (unit 1)))))
+(wire (pts (xy 220.98 137.16) (xy 220.98 135.89)) (stroke (width 0) (type default)) (uuid "cf92b7eb-1493-52db-acf8-d2830afc9d4b"))
+(junction (at 220.98 135.89) (diameter 0) (color 0 0 0 0) (uuid "b685ec8f-58e6-5a8d-8b56-69ae75cf261f"))
+(wire (pts (xy 215.90 142.24) (xy 214.63 142.24)) (stroke (width 0) (type default)) (uuid "2feef79b-227e-50c0-9284-5a4000e4fe36"))
+(junction (at 214.63 142.24) (diameter 0) (color 0 0 0 0) (uuid "5717244e-56d2-5f95-8347-19653430806f"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e41bf1cd-ad3f-5aae-8aa5-39de7882afc0") (property "Reference" "K31" (at 256.54 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C3" (at 251.46 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "0b1d6ca8-6f6d-52fd-bca8-12ac06cbabfd")) (pin "2" (uuid "2438df2d-06bd-557c-87cd-f84947d9eada")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K31") (unit 1)))))
+(wire (pts (xy 251.46 137.16) (xy 251.46 135.89)) (stroke (width 0) (type default)) (uuid "8059e4ee-a3be-5453-b47d-8b452dfffa49"))
+(junction (at 251.46 135.89) (diameter 0) (color 0 0 0 0) (uuid "c11c9513-0a22-5a92-987c-b3b7bef5fa68"))
+(wire (pts (xy 246.38 142.24) (xy 245.11 142.24)) (stroke (width 0) (type default)) (uuid "b35efa38-a1e3-53fd-9685-cf6ccb9f5c71"))
+(junction (at 245.11 142.24) (diameter 0) (color 0 0 0 0) (uuid "4372bbcd-0066-5e43-a83a-0fa396442074"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8727a0cf-cd7e-5a7a-b530-e74431be4c16") (property "Reference" "K32" (at 287.02 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C4" (at 281.94 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "9dbe720f-2c3b-5b74-b85e-90369e0b142c")) (pin "2" (uuid "c9b077a8-073a-5a9e-a295-6fe2c38e265a")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K32") (unit 1)))))
+(wire (pts (xy 281.94 137.16) (xy 281.94 135.89)) (stroke (width 0) (type default)) (uuid "a265255d-6152-535a-b5b8-52e8f12126b9"))
+(junction (at 281.94 135.89) (diameter 0) (color 0 0 0 0) (uuid "a745f64b-1b74-5ddb-8dfe-f77ddb1d6e77"))
+(wire (pts (xy 276.86 142.24) (xy 275.59 142.24)) (stroke (width 0) (type default)) (uuid "a382181a-3973-56fa-8ea5-6c8b984e35a0"))
+(junction (at 275.59 142.24) (diameter 0) (color 0 0 0 0) (uuid "ea9aba51-74c0-5b76-9379-5379e829c96c"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "fa02c06b-df76-5584-baeb-6460c89d79d6") (property "Reference" "K33" (at 317.50 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C5" (at 312.42 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "a6ccefbf-ccad-550d-9f9a-f6b2553537e8")) (pin "2" (uuid "dca2f8d3-666d-57ad-b53e-caa981872a85")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K33") (unit 1)))))
+(wire (pts (xy 312.42 137.16) (xy 312.42 135.89)) (stroke (width 0) (type default)) (uuid "3e65a340-0580-5040-8793-06166ca54598"))
+(junction (at 312.42 135.89) (diameter 0) (color 0 0 0 0) (uuid "df7c264d-5f9d-50f7-8ca1-1385dd18aa64"))
+(wire (pts (xy 307.34 142.24) (xy 306.07 142.24)) (stroke (width 0) (type default)) (uuid "2032d815-06dd-57bf-bfc3-b714f41752d5"))
+(junction (at 306.07 142.24) (diameter 0) (color 0 0 0 0) (uuid "a975713c-2db7-5153-9361-1fced947eea7"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "f10f7afe-aa70-5e26-a34f-aef91a31e185") (property "Reference" "K34" (at 347.98 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C6" (at 342.90 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "667237ba-0b0f-5659-9833-5f4de7c9dd85")) (pin "2" (uuid "17d98cfc-4192-5e71-9381-a119dd95ea78")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K34") (unit 1)))))
+(wire (pts (xy 342.90 137.16) (xy 342.90 135.89)) (stroke (width 0) (type default)) (uuid "d3c99914-5711-59d9-8ec1-899df23e1495"))
+(junction (at 342.90 135.89) (diameter 0) (color 0 0 0 0) (uuid "aa40c4a3-fab1-5bb0-adbd-886ac03057bf"))
+(wire (pts (xy 337.82 142.24) (xy 336.55 142.24)) (stroke (width 0) (type default)) (uuid "68f7c7df-ad2b-5d7f-be58-4b58dc079ba0"))
+(junction (at 336.55 142.24) (diameter 0) (color 0 0 0 0) (uuid "788e42d2-b0a3-5a68-a2a8-30f22b57201b"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 142.24 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "aced3a3c-3d95-55ac-b31b-a7768882bdf1") (property "Reference" "K35" (at 378.46 143.51 0) (effects (font (size 1.27 1.27)))) (property "Value" "R5 C7" (at 373.38 142.24 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "c916af69-0ac5-5b99-8e44-bbb925871feb")) (pin "2" (uuid "09e11c3a-4e8f-5454-a50e-d0632341f42e")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K35") (unit 1)))))
+(wire (pts (xy 373.38 137.16) (xy 373.38 135.89)) (stroke (width 0) (type default)) (uuid "560dd9f2-8d1b-5c4b-a545-64d4a176ca95"))
+(wire (pts (xy 368.30 142.24) (xy 367.03 142.24)) (stroke (width 0) (type default)) (uuid "b4ffa384-3879-56e5-89ef-ce3b675b02ab"))
+(junction (at 367.03 142.24) (diameter 0) (color 0 0 0 0) (uuid "0892f117-221a-5fad-85d8-2e49bf653e04"))
+(symbol (lib_id "everyday:TouchKey") (at 190.50 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "ffa7c94e-bf32-563e-a6d6-59b0d459c10f") (property "Reference" "K36" (at 195.58 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C1" (at 190.50 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "75693019-81f8-5c0d-9254-4968b6aaceb4")) (pin "2" (uuid "1b734c26-a1c7-503f-baec-db2d0762973b")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K36") (unit 1)))))
+(wire (pts (xy 190.50 157.48) (xy 190.50 156.21)) (stroke (width 0) (type default)) (uuid "1e71f54e-e096-5f72-8e58-5d7db610d269"))
+(wire (pts (xy 177.80 156.21) (xy 190.50 156.21)) (stroke (width 0) (type default)) (uuid "0281941b-f7e9-571a-bd3a-59cf3047b7e7"))
+(wire (pts (xy 190.50 156.21) (xy 220.98 156.21)) (stroke (width 0) (type default)) (uuid "4ed21e4a-d084-5bf9-aba4-b50f69f10e53"))
+(wire (pts (xy 220.98 156.21) (xy 251.46 156.21)) (stroke (width 0) (type default)) (uuid "c0f57c65-5f64-571f-811b-2e88341186ec"))
+(wire (pts (xy 251.46 156.21) (xy 281.94 156.21)) (stroke (width 0) (type default)) (uuid "fab6dc88-57aa-5b08-9165-19da02c09b6a"))
+(wire (pts (xy 281.94 156.21) (xy 312.42 156.21)) (stroke (width 0) (type default)) (uuid "c71b0201-a459-51a9-9928-c63e9a25cc00"))
+(wire (pts (xy 312.42 156.21) (xy 342.90 156.21)) (stroke (width 0) (type default)) (uuid "29dc1b9f-dca3-543a-91e6-c43839fd4738"))
+(wire (pts (xy 342.90 156.21) (xy 373.38 156.21)) (stroke (width 0) (type default)) (uuid "c315f7da-a440-51f2-95dd-e8e9b0752cbb"))
+(label "ROW5" (at 177.80 156.21 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "55bb60ed-8e0d-5c8a-a691-c67a30b1c36d"))
+(junction (at 190.50 156.21) (diameter 0) (color 0 0 0 0) (uuid "7ea29ca7-3152-5b5e-ae8d-12e41472fee2"))
+(wire (pts (xy 185.42 162.56) (xy 184.15 162.56)) (stroke (width 0) (type default)) (uuid "82ddab9e-71c4-550c-ba13-cce0e54f999b"))
+(symbol (lib_id "everyday:TouchKey") (at 220.98 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "eb71a483-4777-57eb-89c8-ce9902d49549") (property "Reference" "K37" (at 226.06 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C2" (at 220.98 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "0d879600-d892-5b9f-a317-5d8c50ecdeec")) (pin "2" (uuid "50d7e0a1-445e-5f85-8928-d8b7a57ec64e")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K37") (unit 1)))))
+(wire (pts (xy 220.98 157.48) (xy 220.98 156.21)) (stroke (width 0) (type default)) (uuid "462e7122-38dd-50cd-ad86-c104344d4be6"))
+(junction (at 220.98 156.21) (diameter 0) (color 0 0 0 0) (uuid "74a994fa-4475-5456-8aaa-f7fe354cd4fe"))
+(wire (pts (xy 215.90 162.56) (xy 214.63 162.56)) (stroke (width 0) (type default)) (uuid "710e4c1b-99a6-5032-b231-8fe6e8414e80"))
+(symbol (lib_id "everyday:TouchKey") (at 251.46 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "7c4bfe27-33a2-57a0-a893-24901e079637") (property "Reference" "K38" (at 256.54 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C3" (at 251.46 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "680d96f1-b626-5f93-b31d-1073576900b3")) (pin "2" (uuid "11a7da6b-aa73-53b3-a4af-1327bcdb33ec")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K38") (unit 1)))))
+(wire (pts (xy 251.46 157.48) (xy 251.46 156.21)) (stroke (width 0) (type default)) (uuid "c5f3ad5d-0ef2-58fe-84c8-c62a3f40a3b3"))
+(junction (at 251.46 156.21) (diameter 0) (color 0 0 0 0) (uuid "5b9e79b1-f875-5db1-a187-5b947d3239be"))
+(wire (pts (xy 246.38 162.56) (xy 245.11 162.56)) (stroke (width 0) (type default)) (uuid "9539b2b4-2a69-54d2-828a-a1360313f209"))
+(symbol (lib_id "everyday:TouchKey") (at 281.94 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6f1ec1a6-4985-54ab-9818-4827595c5bb7") (property "Reference" "K39" (at 287.02 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C4" (at 281.94 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "df591eb4-777c-5c36-987a-23b4df591dd2")) (pin "2" (uuid "00ecaf38-def0-588c-8603-40b6e1a2a7cc")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K39") (unit 1)))))
+(wire (pts (xy 281.94 157.48) (xy 281.94 156.21)) (stroke (width 0) (type default)) (uuid "ab5e0587-fe48-5524-8522-5cd971cc9b34"))
+(junction (at 281.94 156.21) (diameter 0) (color 0 0 0 0) (uuid "2608595e-915d-57ef-9a96-b96e20fbd3fc"))
+(wire (pts (xy 276.86 162.56) (xy 275.59 162.56)) (stroke (width 0) (type default)) (uuid "7bb1e772-6b7c-5c3c-8fce-e25790afb7ab"))
+(symbol (lib_id "everyday:TouchKey") (at 312.42 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "fba23cbb-53ca-5603-babb-59d41d3f7eb8") (property "Reference" "K40" (at 317.50 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C5" (at 312.42 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "3000ad48-7660-53f9-95bb-09ef5861be82")) (pin "2" (uuid "0dcf1b12-bd09-5da2-bf4c-8bb915589b75")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K40") (unit 1)))))
+(wire (pts (xy 312.42 157.48) (xy 312.42 156.21)) (stroke (width 0) (type default)) (uuid "85b0c615-c088-5682-994f-58fd55cd8cde"))
+(junction (at 312.42 156.21) (diameter 0) (color 0 0 0 0) (uuid "64af61ed-bbde-5895-a3f5-2e23c43171a6"))
+(wire (pts (xy 307.34 162.56) (xy 306.07 162.56)) (stroke (width 0) (type default)) (uuid "2e28b778-099e-54db-9b5d-a641b4092d97"))
+(symbol (lib_id "everyday:TouchKey") (at 342.90 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "22bbdf61-6548-5549-a71c-5329c29e7a8c") (property "Reference" "K41" (at 347.98 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C6" (at 342.90 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "71e909a1-c516-5d1d-8412-7f5fc80b6ac1")) (pin "2" (uuid "3b6067f5-2046-50f5-83ed-6a33a8c04afd")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K41") (unit 1)))))
+(wire (pts (xy 342.90 157.48) (xy 342.90 156.21)) (stroke (width 0) (type default)) (uuid "f40808da-ace1-54bd-9826-df397b124fcb"))
+(junction (at 342.90 156.21) (diameter 0) (color 0 0 0 0) (uuid "36f6034b-d97e-52a0-916c-cdc4771acc04"))
+(wire (pts (xy 337.82 162.56) (xy 336.55 162.56)) (stroke (width 0) (type default)) (uuid "752bff59-c46b-596a-bce5-b63508dd8939"))
+(symbol (lib_id "everyday:TouchKey") (at 373.38 162.56 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "02ccf6f3-6fa7-554d-b342-aa2d559a30b8") (property "Reference" "K42" (at 378.46 163.83 0) (effects (font (size 1.27 1.27)))) (property "Value" "R6 C7" (at 373.38 162.56 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "everyday:HexKey_12mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "87713393-d733-50df-aac3-b8aa4a63222c")) (pin "2" (uuid "98899cf2-f452-50be-a2f0-f30275a1173f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "K42") (unit 1)))))
+(wire (pts (xy 373.38 157.48) (xy 373.38 156.21)) (stroke (width 0) (type default)) (uuid "effc4760-a711-5e26-831b-b03f3cfa39a2"))
+(wire (pts (xy 368.30 162.56) (xy 367.03 162.56)) (stroke (width 0) (type default)) (uuid "50f50bec-033f-5da8-a1de-191709d3d366"))
+(text "TOUCH CHIP\nI2C address 0x56, RDY = interrupt, open drain\nPull-ups are on the LED board" (exclude_from_sim no) (at 25.4 27.94 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "e330438f-9702-536a-a0d4-3c47501e3fe2"))
+(symbol (lib_id "everyday:IQS7211E") (at 78.74 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "414d36ac-461c-51de-bd03-6e5092fd3e88") (property "Reference" "U1" (at 68.74 45.74 0) (effects (font (size 1.27 1.27)))) (property "Value" "IQS7211E002QFR" (at 82.74 45.74 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "everyday:Azoteq_QFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "MPN" "IQS7211E002QFR" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e961aa30-a3fc-5cfa-af48-96f0ccdf8ba7")) (pin "2" (uuid "ed8a0625-2f27-5d7b-8aa2-9faabe578de7")) (pin "4" (uuid "656dfd8c-a8d7-5b55-995a-5ec0f05a273a")) (pin "18" (uuid "870fe138-5149-5815-8445-f30093f0b5a7")) (pin "19" (uuid "a6a4e6f0-9330-5fd2-a1b9-6e28ac45ef82")) (pin "20" (uuid "e2403dd9-1c4a-5b0e-8ece-86ee08f2b4c3")) (pin "3" (uuid "d5df0f60-fa4a-50c4-915d-708a9e07fd1b")) (pin "21" (uuid "5d0b5e61-e0c2-51b7-af40-f259732a3fdc")) (pin "5" (uuid "e080a993-318b-5a77-a866-5191e4ac01ae")) (pin "6" (uuid "519e67c2-1cf1-52fb-8ab9-170e37838cf7")) (pin "7" (uuid "5651c9c9-ad86-590b-a762-a6696942de9a")) (pin "8" (uuid "a7b8ee83-fd07-563e-88ef-269fbf4fa45d")) (pin "9" (uuid "bed6ed2c-4b95-585b-885e-0e3e2c60721d")) (pin "10" (uuid "7f5766bf-40d2-5b90-a4b5-be39cb1d8ac7")) (pin "11" (uuid "76e1dd89-d75a-5ded-be36-1469ec1c081c")) (pin "12" (uuid "f4ba1125-14c4-5702-87cb-ccfe870c9085")) (pin "13" (uuid "d5a9fba6-31e6-53a3-a860-4e576d0f8d08")) (pin "14" (uuid "5b188cbe-291a-5329-8cbb-dc4263768a94")) (pin "15" (uuid "e85cae6d-5e37-55f7-b34e-a198e1528961")) (pin "16" (uuid "2ea61b0d-3f22-5d3b-9e3c-d1228ca72ce8")) (pin "17" (uuid "10c10aaf-e7ff-5c73-9dac-900c92735c3f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "U1") (unit 1)))))
+(wire (pts (xy 63.50 50.80) (xy 60.96 50.80)) (stroke (width 0) (type default)) (uuid "33d5158e-2b4c-5137-980f-7968ec3ca03c"))
+(symbol (lib_id "power:+3V3") (at 60.96 50.80 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "14207c1d-0e92-5be9-b47d-7a5ec28d6229") (property "Reference" "#PWR001" (at 60.96 50.80 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "+3V3" (at 55.36 50.80 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "37c2b0e6-30dc-59ac-8bf8-174ee15c232b")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR001") (unit 1)))))
+(wire (pts (xy 63.50 55.88) (xy 60.96 55.88)) (stroke (width 0) (type default)) (uuid "cc9cdb45-595d-501a-bddb-28cdc412e742"))
+(label "VREGD" (at 60.96 55.88 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "09bbb7a3-a79a-5cac-b596-2a5327049e38"))
+(wire (pts (xy 63.50 58.42) (xy 60.96 58.42)) (stroke (width 0) (type default)) (uuid "7f832f7a-257c-5047-98b6-1393acf6b153"))
+(label "VREGA" (at 60.96 58.42 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0b55d00e-b40b-5d89-8428-7ac9d5f8c824"))
+(wire (pts (xy 63.50 63.50) (xy 60.96 63.50)) (stroke (width 0) (type default)) (uuid "2fac7542-70fc-5039-9c02-e3f07ca254d4"))
+(label "SCL_T" (at 60.96 63.50 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "95225dee-9478-5d63-b38d-80cc3854a74f"))
+(wire (pts (xy 63.50 66.04) (xy 60.96 66.04)) (stroke (width 0) (type default)) (uuid "b142a89a-e63d-55f5-a418-cf64daca0cfc"))
+(label "SDA_T" (at 60.96 66.04 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "3e46dfd9-0065-555e-9601-0d4f750fc2ea"))
+(wire (pts (xy 63.50 68.58) (xy 60.96 68.58)) (stroke (width 0) (type default)) (uuid "683a4d72-1646-567a-a983-85b07b321606"))
+(label "RDY" (at 60.96 68.58 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "281b0f4b-879a-51da-a486-19b871f12fd4"))
+(wire (pts (xy 63.50 78.74) (xy 60.96 78.74)) (stroke (width 0) (type default)) (uuid "768d7273-b21c-5512-89bb-f16e5db1c576"))
+(symbol (lib_id "power:GND") (at 60.96 78.74 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "1bea773d-6eac-5c36-ac30-9b50f60e2177") (property "Reference" "#PWR002" (at 60.96 78.74 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 55.36 78.74 90) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "f3b364ed-d983-5b6b-ae70-de79b6c203d9")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR002") (unit 1)))))
+(wire (pts (xy 63.50 81.28) (xy 60.96 81.28)) (stroke (width 0) (type default)) (uuid "ed18cc65-ac3f-5e80-9ddf-d9e89e046aa4"))
+(symbol (lib_id "power:GND") (at 60.96 81.28 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "78abbba9-39d6-54cd-b1d4-72a7526de229") (property "Reference" "#PWR003" (at 60.96 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 55.36 81.28 90) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "1e3e61b4-05a4-563f-9165-73751e1c9e5f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR003") (unit 1)))))
+(wire (pts (xy 93.98 50.80) (xy 96.52 50.80)) (stroke (width 0) (type default)) (uuid "8c18d185-e785-56c7-9b56-4d73cccd44ce"))
+(label "COL0_IC" (at 96.52 50.80 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "415d8ee4-edbc-5476-a818-703fd9c1028d"))
+(wire (pts (xy 93.98 53.34) (xy 96.52 53.34)) (stroke (width 0) (type default)) (uuid "3ed6efcb-83a4-58f6-abab-3bc11f748d34"))
+(label "ROW5_IC" (at 96.52 53.34 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "dd3128e1-5076-5390-ac54-c2bd1078d442"))
+(wire (pts (xy 93.98 55.88) (xy 96.52 55.88)) (stroke (width 0) (type default)) (uuid "7223b677-3865-52d5-99f6-3281dc4d765c"))
+(label "ROW4_IC" (at 96.52 55.88 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4c0e286a-9756-523d-a3d6-e1bf5e8c3c31"))
+(wire (pts (xy 93.98 58.42) (xy 96.52 58.42)) (stroke (width 0) (type default)) (uuid "de5a234d-4489-573d-9f08-ecbe56a63c4b"))
+(label "ROW3_IC" (at 96.52 58.42 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "247753ae-b2b6-54a5-9838-d43f198a9bc4"))
+(wire (pts (xy 93.98 60.96) (xy 96.52 60.96)) (stroke (width 0) (type default)) (uuid "044e7df2-3a28-5e76-8c5f-b8a5a55aa5b3"))
+(label "ROW2_IC" (at 96.52 60.96 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a4318ada-dcd5-5963-9c7e-a32646e01b63"))
+(wire (pts (xy 93.98 63.50) (xy 96.52 63.50)) (stroke (width 0) (type default)) (uuid "eb725b4f-a221-5096-89be-929be23e76ef"))
+(label "ROW1_IC" (at 96.52 63.50 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "fb1ffdbc-077c-52eb-aaa2-e6627110d48b"))
+(wire (pts (xy 93.98 66.04) (xy 96.52 66.04)) (stroke (width 0) (type default)) (uuid "b0658965-88d5-5afe-b4f5-572885e50302"))
+(label "ROW0_IC" (at 96.52 66.04 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ca0c2931-5284-5483-a39e-4da5416a075d"))
+(wire (pts (xy 93.98 68.58) (xy 96.52 68.58)) (stroke (width 0) (type default)) (uuid "686b78e4-c90f-57ab-be6c-0b1b30b6a2fa"))
+(label "COL6_IC" (at 96.52 68.58 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "0751cb26-d63c-5814-b5f6-ff89ffc6d1e5"))
+(wire (pts (xy 93.98 71.12) (xy 96.52 71.12)) (stroke (width 0) (type default)) (uuid "2000b5cd-1ead-581b-b0be-6800b3fc4d6f"))
+(label "COL5_IC" (at 96.52 71.12 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "869b6922-3658-5625-968a-a590986723ed"))
+(wire (pts (xy 93.98 73.66) (xy 96.52 73.66)) (stroke (width 0) (type default)) (uuid "7a213373-6c3f-50b3-bc08-3781677c7aa3"))
+(label "COL4_IC" (at 96.52 73.66 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "feda1660-cf0b-53e2-9dea-2452cf16dd8c"))
+(wire (pts (xy 93.98 76.20) (xy 96.52 76.20)) (stroke (width 0) (type default)) (uuid "c6fa3560-eb9e-5f3b-88ee-00dad375c0e3"))
+(label "COL3_IC" (at 96.52 76.20 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a9bdb5d6-864f-5d7c-a25f-2efe33c9577e"))
+(wire (pts (xy 93.98 78.74) (xy 96.52 78.74)) (stroke (width 0) (type default)) (uuid "fc8290ea-315f-5f70-8e9d-be0e0b0ac4e8"))
+(label "COL2_IC" (at 96.52 78.74 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f6ae4873-2506-5ee7-96c9-50cb85e0b3de"))
+(wire (pts (xy 93.98 81.28) (xy 96.52 81.28)) (stroke (width 0) (type default)) (uuid "c1a981ea-7798-5234-8782-31e2e85d339b"))
+(label "COL1_IC" (at 96.52 81.28 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "75851b31-4d10-5d30-94af-a9a8ae874811"))
+(text "Series resistors: ESD and noise" (exclude_from_sim no) (at 25.4 96.52 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "9f331d2d-f0aa-59e9-a21f-42bbcabae234"))
+(symbol (lib_id "Device:R_Small") (at 45.72 109.22 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bb43385e-ac54-5cce-83fa-caba46d7c12c") (property "Reference" "R1" (at 44.12 107.22 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 107.22 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "5a653141-ba2e-5a74-b688-79665a92b3a1")) (pin "2" (uuid "e2dc5e9b-284a-55e0-8f55-c139b4a9f9b5")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R1") (unit 1)))))
+(wire (pts (xy 43.18 109.22) (xy 38.10 109.22)) (stroke (width 0) (type default)) (uuid "89835d3c-23d2-5d81-90b3-c08ede469f7c"))
+(label "COL0_IC" (at 38.10 109.22 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "914e88b9-ebfa-53c6-840b-55e8831bbf87"))
+(wire (pts (xy 48.26 109.22) (xy 53.34 109.22)) (stroke (width 0) (type default)) (uuid "6adf7190-7aff-57bc-83c3-8801e89c884b"))
+(label "COL0" (at 53.34 109.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "756e7977-c9b3-5986-860e-8b12d3ec6f4f"))
+(symbol (lib_id "Device:R_Small") (at 45.72 116.84 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "56ac99e8-7b0c-5078-bb4f-3c13678a3999") (property "Reference" "R2" (at 44.12 114.84 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 114.84 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "aac371da-92d8-5ac3-9f15-752e8a84db8e")) (pin "2" (uuid "f299289d-0a10-5879-855a-e65f4df41764")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R2") (unit 1)))))
+(wire (pts (xy 43.18 116.84) (xy 38.10 116.84)) (stroke (width 0) (type default)) (uuid "b036824c-5bd6-5cb9-9da0-5e59e8daafd8"))
+(label "COL1_IC" (at 38.10 116.84 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "63ec16d2-d87c-5576-8fc0-597f1e714273"))
+(wire (pts (xy 48.26 116.84) (xy 53.34 116.84)) (stroke (width 0) (type default)) (uuid "1c8c39d5-43d4-5817-9e70-dec9dbf18818"))
+(label "COL1" (at 53.34 116.84 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "21a72f7e-ca70-5216-b26a-65941620048d"))
+(symbol (lib_id "Device:R_Small") (at 45.72 124.46 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3ae1bc8d-8517-5a6e-82ab-1791a5bbe4f1") (property "Reference" "R3" (at 44.12 122.46 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 122.46 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "a5bafaff-7246-5f9c-bb04-a13053bdda47")) (pin "2" (uuid "12a5bc05-4374-5c78-8411-5182e939c10e")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R3") (unit 1)))))
+(wire (pts (xy 43.18 124.46) (xy 38.10 124.46)) (stroke (width 0) (type default)) (uuid "526c5007-bd2c-5c50-a856-fea2cc11c073"))
+(label "COL2_IC" (at 38.10 124.46 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2a4f131a-0c08-5a84-8d96-691852494798"))
+(wire (pts (xy 48.26 124.46) (xy 53.34 124.46)) (stroke (width 0) (type default)) (uuid "303cbf83-f265-58e3-8208-a329f03b0d55"))
+(label "COL2" (at 53.34 124.46 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "022c15b7-4abd-5b55-93d8-6860320b21a8"))
+(symbol (lib_id "Device:R_Small") (at 45.72 132.08 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b452e540-fd02-568c-afdb-183c38dfec05") (property "Reference" "R4" (at 44.12 130.08 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 130.08 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "50ef6802-a699-50e9-b2a4-804a15655406")) (pin "2" (uuid "547352fe-9a13-59f1-b90d-db8518727028")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R4") (unit 1)))))
+(wire (pts (xy 43.18 132.08) (xy 38.10 132.08)) (stroke (width 0) (type default)) (uuid "aa730f58-9de0-5234-b458-d6cae9f0eede"))
+(label "COL3_IC" (at 38.10 132.08 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "051c9652-4ebf-585a-825b-a7a9ab3db063"))
+(wire (pts (xy 48.26 132.08) (xy 53.34 132.08)) (stroke (width 0) (type default)) (uuid "bdeaa884-c3bf-5cf3-92fd-6cecd2e280c3"))
+(label "COL3" (at 53.34 132.08 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "077b3b08-b867-53e6-9839-2a14ed8a4200"))
+(symbol (lib_id "Device:R_Small") (at 45.72 139.70 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4665300a-7ba7-5e1c-a943-be2a55a23731") (property "Reference" "R5" (at 44.12 137.70 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 137.70 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "8334e0f5-c537-5848-88ef-de9537d84d07")) (pin "2" (uuid "cd9da055-2ebe-50c4-bb69-69ecc02144eb")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R5") (unit 1)))))
+(wire (pts (xy 43.18 139.70) (xy 38.10 139.70)) (stroke (width 0) (type default)) (uuid "7f6cb017-df99-504b-88b3-7b011506c755"))
+(label "COL4_IC" (at 38.10 139.70 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "fb960bd7-85f5-5d35-b7e4-405e9268a14e"))
+(wire (pts (xy 48.26 139.70) (xy 53.34 139.70)) (stroke (width 0) (type default)) (uuid "72fa04bc-5406-5a96-a1f9-3477a4e2e80e"))
+(label "COL4" (at 53.34 139.70 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "d4284421-6f83-5c1b-8f93-bc746bb13872"))
+(symbol (lib_id "Device:R_Small") (at 45.72 147.32 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7369cf55-3686-5081-836c-123684d21af0") (property "Reference" "R6" (at 44.12 145.32 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 145.32 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "4e2d68c3-0e41-5486-aecb-e1776495fb9f")) (pin "2" (uuid "980bf422-1f48-5355-af5f-43e673327034")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R6") (unit 1)))))
+(wire (pts (xy 43.18 147.32) (xy 38.10 147.32)) (stroke (width 0) (type default)) (uuid "8c00e178-6b00-5854-a46c-dddb23345316"))
+(label "COL5_IC" (at 38.10 147.32 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6e64b5b6-c519-50b3-9a05-7925cd3ac780"))
+(wire (pts (xy 48.26 147.32) (xy 53.34 147.32)) (stroke (width 0) (type default)) (uuid "6521cab5-61e8-56d2-9589-17e2f7d2e834"))
+(label "COL5" (at 53.34 147.32 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f07c147f-2e51-5876-a2b7-c12c57183984"))
+(symbol (lib_id "Device:R_Small") (at 45.72 154.94 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "442b5aab-2add-53cc-8a4c-365d0e728a64") (property "Reference" "R7" (at 44.12 152.94 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 47.62 152.94 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "94fd74cf-cddc-54fb-a2e1-4c6fb7d146c3")) (pin "2" (uuid "20fcd5f0-e10b-5b80-96d0-bf3a8d953e7d")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R7") (unit 1)))))
+(wire (pts (xy 43.18 154.94) (xy 38.10 154.94)) (stroke (width 0) (type default)) (uuid "958b9d9b-df18-5484-bf0e-dcd4aaeb08bf"))
+(label "COL6_IC" (at 38.10 154.94 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "4a80fd7f-6083-5b70-a91c-fb6636272f7d"))
+(wire (pts (xy 48.26 154.94) (xy 53.34 154.94)) (stroke (width 0) (type default)) (uuid "bca0e3fd-b3b6-5cb6-8efc-8620cbf60a13"))
+(label "COL6" (at 53.34 154.94 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b3803730-66e4-562e-a0c3-1ab7bffeef59"))
+(symbol (lib_id "Device:R_Small") (at 106.68 109.22 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "19cf66e9-8829-5220-a83c-1bf1d8b0365d") (property "Reference" "R8" (at 105.08 107.22 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 107.22 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "1cad8247-20cb-5368-9696-23d2f895cbb1")) (pin "2" (uuid "3086592c-14d6-5c84-8558-fdb2ffc81d01")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R8") (unit 1)))))
+(wire (pts (xy 104.14 109.22) (xy 99.06 109.22)) (stroke (width 0) (type default)) (uuid "e2079171-15fc-59df-8a84-4194c8e3eca1"))
+(label "ROW0_IC" (at 99.06 109.22 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "70c062f8-7565-59b0-ac63-61a89d9c60e5"))
+(wire (pts (xy 109.22 109.22) (xy 114.30 109.22)) (stroke (width 0) (type default)) (uuid "260d8d70-2486-5a23-8b47-11f97dbd1114"))
+(label "ROW0" (at 114.30 109.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5b3936e7-eb97-5308-a2af-07645700ec41"))
+(symbol (lib_id "Device:R_Small") (at 106.68 116.84 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6c20c756-43a6-5b64-a5fe-93a3402c5f10") (property "Reference" "R9" (at 105.08 114.84 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 114.84 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "b7b28b0c-4dc6-5c49-89c1-c30ee7f8d12a")) (pin "2" (uuid "39796b9b-3ca9-58e6-9d96-32f9e656fc3a")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R9") (unit 1)))))
+(wire (pts (xy 104.14 116.84) (xy 99.06 116.84)) (stroke (width 0) (type default)) (uuid "28d4c890-daeb-546e-9c55-126c01bde221"))
+(label "ROW1_IC" (at 99.06 116.84 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9262917b-8e50-52df-b97d-f5baba33b6d4"))
+(wire (pts (xy 109.22 116.84) (xy 114.30 116.84)) (stroke (width 0) (type default)) (uuid "b376f6cf-7a39-50ab-9dbf-8a41c69e94f3"))
+(label "ROW1" (at 114.30 116.84 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3e4993d6-3ed6-5697-b496-60d74375d2b1"))
+(symbol (lib_id "Device:R_Small") (at 106.68 124.46 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "690eb4b8-5710-5160-8ece-d7aefcf6b905") (property "Reference" "R10" (at 105.08 122.46 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 122.46 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "e8d44c85-7718-5234-97a0-6ea84a9fac53")) (pin "2" (uuid "26b8c5c9-c960-50e5-a3cd-f97fb376f8f3")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R10") (unit 1)))))
+(wire (pts (xy 104.14 124.46) (xy 99.06 124.46)) (stroke (width 0) (type default)) (uuid "a3cb6f81-c2d3-5936-9ad2-04640b4afb97"))
+(label "ROW2_IC" (at 99.06 124.46 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0de50f47-6464-504d-9969-cea02f5999c7"))
+(wire (pts (xy 109.22 124.46) (xy 114.30 124.46)) (stroke (width 0) (type default)) (uuid "e8a9b905-3afc-5192-91d6-87f979e0d5c7"))
+(label "ROW2" (at 114.30 124.46 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "87840d9c-69d1-5716-b82c-17472acecfe6"))
+(symbol (lib_id "Device:R_Small") (at 106.68 132.08 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4d73c049-8a06-5e17-bdda-fdbc1eb493bd") (property "Reference" "R11" (at 105.08 130.08 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 130.08 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "6a27262c-921b-530f-adbd-e5564af5b4d4")) (pin "2" (uuid "9bf65d36-df1f-5161-8525-101b0d10eebe")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R11") (unit 1)))))
+(wire (pts (xy 104.14 132.08) (xy 99.06 132.08)) (stroke (width 0) (type default)) (uuid "437627e9-fc81-57c4-999a-134c9cc05706"))
+(label "ROW3_IC" (at 99.06 132.08 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c3863937-43f0-5895-93c0-96257bc5a846"))
+(wire (pts (xy 109.22 132.08) (xy 114.30 132.08)) (stroke (width 0) (type default)) (uuid "3fafe1c2-1765-5144-8b49-a832c09b2121"))
+(label "ROW3" (at 114.30 132.08 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b174dc23-b1b4-5e80-bcb8-70e6040ed7f1"))
+(symbol (lib_id "Device:R_Small") (at 106.68 139.70 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "55d7f641-abaf-5a56-aae8-4275b7bcfdd1") (property "Reference" "R12" (at 105.08 137.70 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 137.70 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "78ce4835-dec6-5a64-b431-e38ae301d9ad")) (pin "2" (uuid "a618fd78-aa49-50c9-94df-a9ea6e08c825")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R12") (unit 1)))))
+(wire (pts (xy 104.14 139.70) (xy 99.06 139.70)) (stroke (width 0) (type default)) (uuid "a276391e-a1ea-5d4c-9b7a-b16ebabc4a04"))
+(label "ROW4_IC" (at 99.06 139.70 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2a8aad8e-ae44-5ffb-94e7-040aebb312ae"))
+(wire (pts (xy 109.22 139.70) (xy 114.30 139.70)) (stroke (width 0) (type default)) (uuid "c56c7551-7972-5462-a948-64f0978e66dc"))
+(label "ROW4" (at 114.30 139.70 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2ebfdf28-a1a8-51f8-8e0a-072cfda168e4"))
+(symbol (lib_id "Device:R_Small") (at 106.68 147.32 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "46f5f2a2-ffe3-5b26-8ddf-6feac2b7a5c5") (property "Reference" "R13" (at 105.08 145.32 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 108.58 145.32 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "83846fa8-9fe3-506b-90ef-c335645ec66c")) (pin "2" (uuid "ceae88d7-309a-5e6e-8c95-dccebfa27858")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "R13") (unit 1)))))
+(wire (pts (xy 104.14 147.32) (xy 99.06 147.32)) (stroke (width 0) (type default)) (uuid "56552ddf-2780-54c2-9751-cedca7a278d7"))
+(label "ROW5_IC" (at 99.06 147.32 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7d928978-4668-58e2-b254-acf3a7d273f5"))
+(wire (pts (xy 109.22 147.32) (xy 114.30 147.32)) (stroke (width 0) (type default)) (uuid "fee0e5a6-389a-5e50-bc8d-9698dbbd8f26"))
+(label "ROW5" (at 114.30 147.32 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "37a8d98b-bb8e-50e2-95d2-807c8be75ea9"))
+(text "Decoupling" (exclude_from_sim no) (at 25.4 167.64 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "9d7e031e-2ebf-58a0-8b32-501f416af8c6"))
+(symbol (lib_id "Device:C_Small") (at 35.56 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "cda90795-fb64-5f4e-8e84-fb881037736c") (property "Reference" "C1" (at 39.86 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "100pF" (at 40.16 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "61270228-bb09-517f-820c-7be86921df8e")) (pin "2" (uuid "6976b1f7-bf9e-56fc-879b-5a0df25090c2")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C1") (unit 1)))))
+(wire (pts (xy 35.56 182.88) (xy 35.56 180.34)) (stroke (width 0) (type default)) (uuid "8246a7c0-7b3f-59db-b72e-c4a55d1351f0"))
+(symbol (lib_id "power:+3V3") (at 35.56 180.34 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "95209d07-32d7-5bc2-9649-55e748d8c3bf") (property "Reference" "#PWR004" (at 35.56 180.34 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "+3V3" (at 35.56 176.53 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e413bbab-eea3-516d-b288-84324862eae6")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR004") (unit 1)))))
+(wire (pts (xy 35.56 187.96) (xy 35.56 190.50)) (stroke (width 0) (type default)) (uuid "16dde44e-3a6d-5d6a-8e02-02c69f4e4aa6"))
+(symbol (lib_id "power:GND") (at 35.56 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9504dccb-9f48-5a71-8c8c-1b4788036ae7") (property "Reference" "#PWR005" (at 35.56 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 35.56 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "d0c326ad-3a36-5b85-97dd-b460714ded22")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR005") (unit 1)))))
+(symbol (lib_id "Device:C_Small") (at 53.34 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8ae2ce90-298e-56f9-b6e3-2d4f7433767c") (property "Reference" "C2" (at 57.64 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "4.7uF" (at 57.94 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "aba636ef-1274-58d4-9974-d4967f30acdc")) (pin "2" (uuid "196db90b-9624-525b-bb0f-ca77d7d8eb72")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C2") (unit 1)))))
+(wire (pts (xy 53.34 182.88) (xy 53.34 180.34)) (stroke (width 0) (type default)) (uuid "5857433b-19ad-5756-8e02-8d596929d680"))
+(symbol (lib_id "power:+3V3") (at 53.34 180.34 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5f7a0acb-ea52-5af4-994e-03a20b572997") (property "Reference" "#PWR006" (at 53.34 180.34 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "+3V3" (at 53.34 176.53 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "616e71b5-559f-5b7c-b867-bed1013ff6af")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR006") (unit 1)))))
+(wire (pts (xy 53.34 187.96) (xy 53.34 190.50)) (stroke (width 0) (type default)) (uuid "bb866578-dd69-51c0-8c40-c835ae87cab0"))
+(symbol (lib_id "power:GND") (at 53.34 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9ea368dd-0321-51a6-acd2-85aa93d6d1ee") (property "Reference" "#PWR007" (at 53.34 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 53.34 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "bd8cef26-25d3-5476-821d-a43dcdc82f9f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR007") (unit 1)))))
+(symbol (lib_id "Device:C_Small") (at 71.12 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6997b555-a80f-5e2d-9847-7899dd22af92") (property "Reference" "C3" (at 75.42 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "100pF" (at 75.72 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "da4ff767-a2de-5523-89d1-36c6dfe85105")) (pin "2" (uuid "20d332cd-4344-53fb-8a72-30514c9402cc")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C3") (unit 1)))))
+(wire (pts (xy 71.12 182.88) (xy 71.12 180.34)) (stroke (width 0) (type default)) (uuid "23a2b109-ac46-5bd8-afab-47bd479d4684"))
+(label "VREGD" (at 71.12 180.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f855c3fe-977d-583f-9de3-b76b5ee2f067"))
+(wire (pts (xy 71.12 187.96) (xy 71.12 190.50)) (stroke (width 0) (type default)) (uuid "d0a56d1f-0c23-56bc-81a0-9887874249cf"))
+(symbol (lib_id "power:GND") (at 71.12 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "242d7b88-dd24-5934-9678-815442af14e7") (property "Reference" "#PWR008" (at 71.12 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 71.12 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "de6943ac-726e-554a-939f-df92b759b369")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR008") (unit 1)))))
+(symbol (lib_id "Device:C_Small") (at 88.90 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d9ba7b5d-3b16-5fab-b38c-cd7a22cfc825") (property "Reference" "C4" (at 93.20 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "2.2uF" (at 93.50 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "31277da1-a8f7-54a8-b6bd-701e57d0ae35")) (pin "2" (uuid "f2806418-fb14-5559-b4d3-6d9d67b6b615")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C4") (unit 1)))))
+(wire (pts (xy 88.90 182.88) (xy 88.90 180.34)) (stroke (width 0) (type default)) (uuid "67e3c54a-fa96-53d7-937a-e07f1fe3d6a5"))
+(label "VREGD" (at 88.90 180.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b0bcccb3-bf42-516c-8f5a-413a40fe0ca1"))
+(wire (pts (xy 88.90 187.96) (xy 88.90 190.50)) (stroke (width 0) (type default)) (uuid "bceca152-29bf-5fa4-a2f6-74a73146182b"))
+(symbol (lib_id "power:GND") (at 88.90 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a4b0b3c6-b252-59b1-ab54-ed8851f3b05c") (property "Reference" "#PWR009" (at 88.90 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 88.90 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "756b9a3c-a0b0-5f1b-a6ff-6873883114fb")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR009") (unit 1)))))
+(symbol (lib_id "Device:C_Small") (at 106.68 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "27a67b4c-14b5-5698-84aa-570b4b3bebaa") (property "Reference" "C5" (at 110.98 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "100pF" (at 111.28 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "ff412e45-6e09-5376-9c0f-252b376cc266")) (pin "2" (uuid "98c290d3-e369-5133-b389-c116b38abc87")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C5") (unit 1)))))
+(wire (pts (xy 106.68 182.88) (xy 106.68 180.34)) (stroke (width 0) (type default)) (uuid "7823bcda-f95b-5a33-a146-448e521df460"))
+(label "VREGA" (at 106.68 180.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7bc6c8f2-3c4a-5059-8304-61bd41d7e777"))
+(wire (pts (xy 106.68 187.96) (xy 106.68 190.50)) (stroke (width 0) (type default)) (uuid "288128b3-57fb-5b6c-93fa-fe54d62fbd7f"))
+(symbol (lib_id "power:GND") (at 106.68 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "edb7275e-914b-52b1-bee5-9d87918d6c90") (property "Reference" "#PWR010" (at 106.68 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 106.68 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "4c2ee6eb-aea6-578f-8296-14b91c7b9c72")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR010") (unit 1)))))
+(symbol (lib_id "Device:C_Small") (at 124.46 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "81d9a894-46d9-5c4d-a702-d9237f6ea56a") (property "Reference" "C6" (at 128.76 184.42 0) (effects (font (size 1.27 1.27)))) (property "Value" "2.2uF" (at 129.06 186.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (pin "1" (uuid "2f45b41d-486d-542b-9779-2a990a17dbb3")) (pin "2" (uuid "b4993f4e-d1c8-5309-9be8-92b93b365a2a")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "C6") (unit 1)))))
+(wire (pts (xy 124.46 182.88) (xy 124.46 180.34)) (stroke (width 0) (type default)) (uuid "9b4ff913-ed5f-59ab-a9a0-031ef6f36a75"))
+(label "VREGA" (at 124.46 180.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c9cde9c8-6069-5c03-ac63-0ca69aeaa529"))
+(wire (pts (xy 124.46 187.96) (xy 124.46 190.50)) (stroke (width 0) (type default)) (uuid "3e29cb8b-9cf6-5c08-a497-60916ad83f7e"))
+(symbol (lib_id "power:GND") (at 124.46 190.50 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "82ceffad-9dd1-5436-8c91-bc27bcec3ee7") (property "Reference" "#PWR011" (at 124.46 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 124.46 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "67effae7-3cc5-5cb9-abba-b74f4904cfe5")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR011") (unit 1)))))
+(text "Link to the LED board" (exclude_from_sim no) (at 25.4 203.2 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "490b4009-333d-5648-9272-7ba915ddbefd"))
+(symbol (lib_id "Connector_Generic:Conn_01x05") (at 68.58 220.98 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b29c5f6d-f023-5fe3-b7a4-997412a7138b") (property "Reference" "J1" (at 71.58 211.98 0) (effects (font (size 1.27 1.27)))) (property "Value" "TO LED BOARD" (at 71.58 230.48 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Assembly" "smt" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "MPN" "1x5 pin header, 2.54 mm, SMD" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "75738c81-4bcf-5c8c-a1fc-f60b5d8312f5")) (pin "2" (uuid "906a0863-5bbc-53e5-88de-30faf2148826")) (pin "3" (uuid "a30fc154-2696-5482-a132-9cbaace3d6fd")) (pin "4" (uuid "e6d94a89-9942-514c-8faa-71099b7e145d")) (pin "5" (uuid "bc81e223-72e1-59df-acb8-b225aeeaa12f")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "J1") (unit 1)))))
+(wire (pts (xy 63.50 215.90) (xy 60.96 215.90)) (stroke (width 0) (type default)) (uuid "26af1e5f-0727-5c3e-b675-2d42e8a5200a"))
+(symbol (lib_id "power:+3V3") (at 60.96 215.90 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "58f93e50-06e6-5ff8-9f36-43b968121a1f") (property "Reference" "#PWR012" (at 60.96 215.90 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "+3V3" (at 55.36 215.90 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "f3b3fc20-ed0d-5f21-84bc-a4c70f35bf62")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR012") (unit 1)))))
+(wire (pts (xy 63.50 218.44) (xy 60.96 218.44)) (stroke (width 0) (type default)) (uuid "19fd3078-09fb-5d26-b77c-268704b89b88"))
+(symbol (lib_id "power:GND") (at 60.96 218.44 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e835745e-0641-50e8-ba0f-e732ed918fca") (property "Reference" "#PWR013" (at 60.96 218.44 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 55.36 218.44 90) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "7132e767-ddcf-54da-b2a2-6e5dfb901bf0")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR013") (unit 1)))))
+(wire (pts (xy 63.50 220.98) (xy 60.96 220.98)) (stroke (width 0) (type default)) (uuid "99493fd8-4b35-562e-85bb-075b447b7439"))
+(label "RDY" (at 60.96 220.98 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "fca655a1-bcd2-5807-8d19-63cec230e503"))
+(wire (pts (xy 63.50 223.52) (xy 60.96 223.52)) (stroke (width 0) (type default)) (uuid "802315e3-fafa-5bac-a24f-66e34a8be992"))
+(label "SDA_T" (at 60.96 223.52 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "82d67da7-3d32-5a75-b542-f8c7db5f7a4e"))
+(wire (pts (xy 63.50 226.06) (xy 60.96 226.06)) (stroke (width 0) (type default)) (uuid "18b3db05-dfdb-5829-96d0-f1070e5b88e4"))
+(label "SCL_T" (at 60.96 226.06 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "e947a520-12b2-5080-b8fe-d215725512b0"))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 111.76 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8808cdce-4540-571c-b387-666f9d9b9f33") (property "Reference" "H1" (at 111.76 214.98 0) (effects (font (size 1.27 1.27)))) (property "Value" "M2" (at 111.76 217.18 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "f53fa9e9-8129-54eb-82d9-6656c9d6a3ba")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "H1") (unit 1)))))
+(wire (pts (xy 111.76 223.52) (xy 111.76 226.06)) (stroke (width 0) (type default)) (uuid "470f530d-c0a6-5091-9cbc-14627b360b21"))
+(symbol (lib_id "power:GND") (at 111.76 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "30c4b28d-ea15-5a53-9121-92363337e343") (property "Reference" "#PWR014" (at 111.76 226.06 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 111.76 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "538eab9a-679c-50b2-8910-e2dd759bf8d6")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR014") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 121.92 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "5e3abb2d-bdc8-5a42-9b2d-ca6def6893a3") (property "Reference" "H2" (at 121.92 214.98 0) (effects (font (size 1.27 1.27)))) (property "Value" "M2" (at 121.92 217.18 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "96860bc4-57cb-5cbc-9117-938db6a7c515")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "H2") (unit 1)))))
+(wire (pts (xy 121.92 223.52) (xy 121.92 226.06)) (stroke (width 0) (type default)) (uuid "15e0e875-c65a-59db-bc99-9626aac6b793"))
+(symbol (lib_id "power:GND") (at 121.92 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "86a33c3e-4cd1-50cc-befe-1675cc4b7012") (property "Reference" "#PWR015" (at 121.92 226.06 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 121.92 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "ba3f8416-3e82-5d96-811f-71415c3203ca")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR015") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 132.08 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "337d3433-65d0-5dd6-8ae3-aea45299dae0") (property "Reference" "H3" (at 132.08 214.98 0) (effects (font (size 1.27 1.27)))) (property "Value" "M2" (at 132.08 217.18 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "eb269776-0186-5277-8198-24c5274355da")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "H3") (unit 1)))))
+(wire (pts (xy 132.08 223.52) (xy 132.08 226.06)) (stroke (width 0) (type default)) (uuid "0c4092d2-5090-5e0f-baea-9ff19c2286f4"))
+(symbol (lib_id "power:GND") (at 132.08 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2745266a-deb0-5e7f-8c59-e2db29d988f0") (property "Reference" "#PWR016" (at 132.08 226.06 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 132.08 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "38459952-4b84-599a-8c53-4b5687c455ad")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR016") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 142.24 220.98 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "fa89b3e5-fb46-53fb-b169-beae4a6570a1") (property "Reference" "H4" (at 142.24 214.98 0) (effects (font (size 1.27 1.27)))) (property "Value" "M2" (at 142.24 217.18 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))   (pin "1" (uuid "aaeb38c2-6e26-5b66-a53a-2760b55466ab")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "H4") (unit 1)))))
+(wire (pts (xy 142.24 223.52) (xy 142.24 226.06)) (stroke (width 0) (type default)) (uuid "03708731-496a-54fb-b55a-7b17c757f2b2"))
+(symbol (lib_id "power:GND") (at 142.24 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2b2ab53f-2a06-5270-aec8-7973f2d324ad") (property "Reference" "#PWR017" (at 142.24 226.06 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 142.24 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "325cb67a-46d7-5bdc-8428-eeb3fd1d97f6")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR017") (unit 1)))))
+(symbol (lib_id "power:GND") (at 25.40 243.84 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "aca21c3a-68b3-52e5-8c87-76728a0c9ebb") (property "Reference" "#PWR018" (at 25.40 243.84 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "GND" (at 25.40 248.92 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "7867b3e7-9011-5df2-a1ef-400487ef70f3")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR018") (unit 1)))))
+(wire (pts (xy 25.40 243.84) (xy 30.48 243.84)) (stroke (width 0) (type default)) (uuid "a304ef48-2917-5599-823b-f2cbfb4c95a8"))
+(symbol (lib_id "power:PWR_FLAG") (at 30.48 243.84 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b2a0e6ee-cdb9-5fe9-9f97-1a1479cd550e") (property "Reference" "#PWR019" (at 30.48 243.84 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "PWR_FLAG" (at 30.48 248.92 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "85f09734-d1ee-5c84-bf09-abbc01990fbf")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR019") (unit 1)))))
+(symbol (lib_id "power:+3V3") (at 40.64 243.84 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a6b88fd3-45c6-57c1-87f0-19810245b92d") (property "Reference" "#PWR020" (at 40.64 243.84 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "+3V3" (at 40.64 240.03 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "9bb56a3c-a184-5410-8822-5ebe3346de6a")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR020") (unit 1)))))
+(wire (pts (xy 40.64 243.84) (xy 45.72 243.84)) (stroke (width 0) (type default)) (uuid "7e770d5d-3d0c-5dad-8c2a-8a5254367c9a"))
+(symbol (lib_id "power:PWR_FLAG") (at 45.72 243.84 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "62965295-c39b-5366-a5dc-cd0ca87928c8") (property "Reference" "#PWR021" (at 45.72 243.84 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Value" "PWR_FLAG" (at 45.72 240.03 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "a4a5d1bd-cdef-5932-9055-df324f34e6e7")) (instances (project "everyday-touch" (path "/911d0a1f-ae2f-585d-9dd0-6fca1cde3324" (reference "#PWR021") (unit 1)))))
+(sheet_instances (path "/" (page "1")))
+(embedded_fonts no)
+)

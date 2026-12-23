@@ -2,9 +2,9 @@
  *
  * Reads the obstacle file written by "make_board.py --dump", writes routes.txt.
  * Nets may first overlap at a cost; the cost rises until no overlap is left (PathFinder).
- * Ground pads only need a via to the ground copper on the front.
+ * Ground pads only need a via to the ground copper on the other side.
  *
- * cc -O2 -o route route.c -lm && ./route obstacles.txt routes.txt [seed]
+ * cc -O2 -o route route.c -lm && ./route obstacles.txt routes.txt [seed] [ground layer, 0 = front, 1 = back]
  */
 #include <math.h>
 #include <stdint.h>
@@ -25,7 +25,7 @@ static uint8_t *cnt[KINDS][2];       /* routed nets that forbid this cell */
 static int32_t *obj[2];              /* cluster + 1 whose copper covers the cell */
 static float *hist[2];
 static char name[MAXN][64];
-static int nnames = 1;
+static int nnames = 1, gl;
 
 static int id(const char *s) {
     if (!strcmp(s, "*")) return -1;
@@ -107,7 +107,7 @@ static int route(Unit *u, double pen) {
         while (hn) {
             H h = pop(); int s = h.s, l = s / CELLS, c = s % CELLS;
             if (h.d > dist[s]) continue;
-            if (u->gnd) { if (l == 0 && h.d > 0) { goal = s; break; } }
+            if (u->gnd) { if (l == gl && h.d > 0) { goal = s; break; } }
             else if (obj[l][c]) { for (int i = 0; i < u->ncl; i++) if (!done[i] && obj[l][c] == u->cl[i] + 1) { goal = s; gc = i; } if (goal >= 0) break; }
             int x = c % N, y = c / N;
             for (int k = 0; k < 8; k++) {
@@ -156,6 +156,7 @@ static int conflicts(Unit *u) {
 
 int main(int ac, char **av) {
     if (ac < 3) return 1;
+    gl = ac > 4 ? atoi(av[4]) : 0;
     srand(ac > 3 ? atoi(av[3]) : 1);                         /* try other seeds if it gets stuck */
     for (int l = 0; l < 2; l++) {
         for (int k = 0; k < KINDS; k++) { own[k][l] = calloc(CELLS, 2); cnt[k][l] = calloc(CELLS, 1); }
@@ -169,7 +170,7 @@ int main(int ac, char **av) {
         if (kind[0] == 'o') {
             struct mobj m = {obj[l], cl + 1}; fill(p, n, mark_obj, &m);
             if (cl >= ncl) ncl = cl + 1;
-            clnet[cl] = net; if (l == 0) clthru[cl] = 1;
+            clnet[cl] = net; if (l == gl) clthru[cl] = 1;
         } else {
             int k = kind[0] == 't' ? T : kind[0] == 's' ? S : kind[0] == 'w' ? W : V;
             struct mark m = {own[k][l], net}; fill(p, n, mark_own, &m);
@@ -179,7 +180,7 @@ int main(int ac, char **av) {
     for (int i = 1; i < nnames; i++) {
         if (!strncmp(name[i], "unconnected", 11)) continue;
         int gnd = !strcmp(name[i], "GND"); Unit u = {.net = i, .gnd = gnd};
-        u.wide = !strcmp(name[i], "+5V") ? W : !strncmp(name[i], "/SW", 3) ? S : T;
+        u.wide = !strcmp(name[i], "+5V") ? W : !strcmp(name[i], "+3V3") || !strncmp(name[i], "/SW", 3) ? S : T;
         for (int c = 0; c < ncl; c++) if (clnet[c] == i) {
             if (gnd) { if (!clthru[c]) { u.ncl = 1; u.cl[0] = c; unit[nunits++] = u; } }
             else u.cl[u.ncl++] = c;

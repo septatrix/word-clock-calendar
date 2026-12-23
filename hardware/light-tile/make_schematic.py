@@ -1,4 +1,4 @@
-"""Write everyday-light-tile.kicad_sch and the project's symbol library from parts.py.
+"""Write both schematics and the project's symbol library from parts.py.
 
 usage: python3 make_schematic.py [folder with KiCad's own symbol libraries]
 """
@@ -7,12 +7,10 @@ import re
 import sys
 
 from design import COLS, ROWS
-from parts import build, uid
+from parts import BOARDS, POWER, build, uid as part_uid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SYMS = sys.argv[1] if len(sys.argv) > 1 else "/usr/share/kicad/symbols"
-NAME = "everyday-light-tile"
-ROOT = uid("root")
 F = "(effects (font (size 1.27 1.27)))"
 HIDE = "(effects (font (size 1.27 1.27)) (hide yes))"
 
@@ -51,15 +49,26 @@ def own_symbols():
                   "https://www.ti.com/lit/ds/symlink/lp5864.pdf", "4 x 18 LED matrix driver, I2C/SPI, VQFN-32 (RSM)", 30.48)
           + f' (symbol "LP5864RSM_0_1" (rectangle (start -12.7 {top}) (end 12.7 {h}) (stroke (width 0.254) (type default)) (fill (type background))))'
           + f' (symbol "LP5864RSM_1_1" {" ".join(pins)}) (embedded_fonts no))')
+    left = [("1", "VDD", "power_in"), None, ("2", "VREGD", "power_out"), ("4", "VREGA", "power_out"), None, ("18", "SCL", "input"),
+            ("19", "SDA", "bidirectional"), ("20", "RDY/MCLR", "open_collector"), None, None, None, ("3", "VSS", "power_in"), ("21", "TAB", "passive")]
+    right = [(str(5 + i), f"Rx{i}/Tx{i}" if i < 8 else f"Tx{i}", "passive") for i in range(13)]
+    pins = [pin(*q, x, round(17.78 - 2.54 * i - 2.54, 2), rot) for side, x, rot in ((left, -15.24, 0), (right, 15.24, 180))
+            for i, q in enumerate(side) if q]
+    iqs = ('(symbol "IQS7211E" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes) '
+           + props("U", "IQS7211E", "everyday:Azoteq_QFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm",
+                   "https://www.azoteq.com/images/stories/pdf/IQS7211E_Datasheet_v1.6.pdf",
+                   "42-channel capacitive touch controller, I2C address 0x56, QFN-20", 22.86)
+           + ' (symbol "IQS7211E_0_1" (rectangle (start -12.7 17.78) (end 12.7 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))'
+           + f' (symbol "IQS7211E_1_1" {" ".join(pins)}) (embedded_fonts no))')
     hexa = "(polyline (pts " + " ".join(f"(xy {x} {y})" for x, y in
                                         [(2.54, 0), (1.27, 2.2), (-1.27, 2.2), (-2.54, 0), (-1.27, -2.2), (1.27, -2.2), (2.54, 0)])
     ring = hexa + ") (stroke (width 0.254) (type default)) (fill (type none)))"
     pad = "(circle (center 0 0) (radius 1.143) (stroke (width 0) (type default)) (fill (type outline)))"
     key = ('(symbol "TouchKey" (pin_numbers (hide yes)) (pin_names (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) '
-           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: sense pad inside drive rings", 5.08)
+           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: pad (receiver) inside rings (transmitter)", 5.08)
            + f' (symbol "TouchKey_0_1" {ring} {pad})'
            + f' (symbol "TouchKey_1_1" {pin("1", "Y", "passive", 0, 5.08, 270, 3.937)} {pin("2", "X", "passive", -5.08, 0, 0)}) (embedded_fonts no))')
-    return {"LP5864RSM": lp, "TouchKey": key}
+    return {"LP5864RSM": lp, "IQS7211E": iqs, "TouchKey": key}
 
 
 # ---- KiCad's symbols ----
@@ -104,7 +113,20 @@ def main():
     with open(os.path.join(HERE, "lib/everyday.kicad_sym"), "w") as f:
         f.write('(kicad_symbol_lib (version 20241209) (generator "make_schematic.py") (generator_version "9.0")\n'
                 + "\n".join(own.values()) + "\n)\n")
-    parts = build()
+    for board in BOARDS:
+        sheet(board, own)
+    for kind, key, folder in (("sym", "sym_lib_table", "everyday.kicad_sym"), ("fp", "fp_lib_table", "everyday.pretty")):
+        open(os.path.join(HERE, f"{kind}-lib-table"), "w").write(
+            f'({key}\n  (version 7)\n  (lib (name "everyday")(type "KiCad")(uri "${{KIPRJMOD}}/lib/{folder}")(options "")(descr ""))\n)\n')
+
+
+def sheet(board, own):
+    NAME = f"everyday-{board}"
+
+    def uid(name):
+        return part_uid(f"{board}.{name}")
+    ROOT = uid("root")
+    parts = build(board)
     libs, body = {}, []
     count = {}
 
@@ -123,24 +145,25 @@ def main():
     def junction(x, y):
         body.append(f'(junction (at {x:.2f} {y:.2f}) (diameter 0) (color 0 0 0 0) (uuid "{uid(f"j{x}{y}")}"))')
 
-    def label(net, x, y, ang):
+    def label(net, x, y, ang, flat=False):
         just = "left" if ang in (0, 90) else "right"
-        if net in ("GND", "+5V"):
-            power(net, x, y)
+        if net in POWER:
+            power(net, x, y, turn={180: -1, 0: 1}.get(ang, 0) if flat else 0)
             return
         body.append(f'(label "{net}" (at {x:.2f} {y:.2f} {ang}) (effects (font (size 1.27 1.27)) (justify {just} bottom)) '
                     f'(uuid "{uid(f"l{net}{x}{y}")}"))')
 
-    def power(net, x, y, name=None):
+    def power(net, x, y, name=None, turn=0):
         name = name or net
         libs.setdefault(f"power:{name}", lib_symbol("power", name, own))
         n = count["pwr"] = count.get("pwr", 0) + 1
-        dy = 5.08 if net == "GND" else -3.81
+        dx, dy = (0, 5.08 if net == "GND" else -3.81) if not turn else (turn * 5.6, 0)
+        rot = 0 if not turn else (90 if (net == "GND") == (turn > 0) else 270)       # sideways, away from the pin
         show = HIDE if name == "GND" else F
         body.append(
-            f'(symbol (lib_id "power:{name}") (at {x:.2f} {y:.2f} 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) '
+            f'(symbol (lib_id "power:{name}") (at {x:.2f} {y:.2f} {rot}) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) '
             f'(uuid "{uid(f"p{name}{x}{y}")}") (property "Reference" "#PWR{n:03d}" (at {x:.2f} {y:.2f} 0) {HIDE}) '
-            f'(property "Value" "{name}" (at {x:.2f} {y + dy:.2f} 0) {show}) (property "Footprint" "" (at 0 0 0) {HIDE}) '
+            f'(property "Value" "{name}" (at {x + dx:.2f} {y + dy:.2f} {90 if turn else 0}) {show}) (property "Footprint" "" (at 0 0 0) {HIDE}) '
             f'(property "Datasheet" "" (at 0 0 0) {HIDE}) (pin "1" (uuid "{uid(f"pp{name}{x}{y}")}")) '
             f'(instances (project "{NAME}" (path "/{ROOT}" (reference "#PWR{n:03d}") (unit 1)))))')
 
@@ -175,109 +198,119 @@ def main():
                     continue
                 done.add((qx, qy))
                 net = p.nets.get(num)
-                stub_ = 5.08 if num == "18" and p.ref == "U2" else stub
+                stub_ = stub
                 if net is None:
                     body.append(f'(no_connect (at {qx:.2f} {qy:.2f}) (uuid "{uid(p.ref + "nc" + num)}"))')
                     continue
                 ox, oy = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}[qa]
                 ex, ey = qx + ox * stub_, qy + oy * stub_
                 wire((qx, qy), (ex, ey))
-                label(net, ex, ey, {0: 180, 180: 0, 90: 270, 270: 90}[qa])
+                label(net, ex, ey, {0: 180, 180: 0, 90: 270, 270: 90}[qa], flat=True)
         return pos
 
     by = {p.ref: p for p in parts}
     group = lambda g: [p for p in parts if p.group == g]    # noqa: E731
 
-    # LED matrix: scan lines run across, sinks run down
-    lx, ly, dx, dy = 279.4, 60.96, 33.02, 25.4
-    note("LED MATRIX (back board): 3 of 4 scan lines, 14 of 18 sinks, two calendar rows per scan line", lx - 22, ly - 28, 2.5)
-    for p in group("led"):
-        i = int(p.ref[1:]) - 1
-        r, c = divmod(i, COLS)
-        x, y = lx + c * dx, ly + r * dy
-        pos = place(p, x, y, 90, ref_at=(3.6, -0.6), val_at=(0, 0), custom=True, hide_val=True)
-        a, k = pos["2"], pos["1"]
-        rail = y - 7.62
-        wire((a[0], a[1]), (a[0], rail))
-        if c:
-            junction(a[0], rail) if c < COLS - 1 else None
-        busx = x + (10.16 if p.nets["1"][3] == "A" else 15.24)
-        wire((k[0], k[1]), (k[0], y + 5.08), (busx, y + 5.08))
-        if c == 0:
-            wire((x - 12.7, rail), *[(x + n * dx, rail) for n in range(COLS)])
-            label(p.nets["2"], x - 12.7, rail, 0)
-            junction(x, rail)
-    for c in range(COLS):
-        for bank, off in (("A", 10.16), ("B", 15.24)):
-            rows = [r for r in range(ROWS) if by[f"D{r * COLS + c + 1}"].nets["1"][3] == bank]
-            x = lx + c * dx + off
-            ys = [ly - 10.16] + [ly + r * dy + 5.08 for r in rows]
-            wire(*[(x, y) for y in ys])
-            for y in ys[1:-1]:
-                junction(x, y)
-            label(f"CS_{bank}{c}", x, ys[0], 90)
+    if board == "led":
+        # LED matrix: scan lines run across, sinks run down
+        lx, ly, dx, dy = 279.4, 60.96, 33.02, 25.4
+        note("LED MATRIX: 3 of 4 scan lines, 14 of 18 sinks, two calendar rows per scan line", lx - 22, ly - 28, 2.5)
+        for p in group("led"):
+            i = int(p.ref[1:]) - 1
+            r, c = divmod(i, COLS)
+            x, y = lx + c * dx, ly + r * dy
+            pos = place(p, x, y, 90, ref_at=(3.6, -0.6), val_at=(0, 0), custom=True, hide_val=True)
+            a, k = pos["2"], pos["1"]
+            rail = y - 7.62
+            wire((a[0], a[1]), (a[0], rail))
+            if c:
+                junction(a[0], rail) if c < COLS - 1 else None
+            busx = x + (10.16 if p.nets["1"][3] == "A" else 15.24)
+            wire((k[0], k[1]), (k[0], y + 5.08), (busx, y + 5.08))
+            if c == 0:
+                wire((x - 12.7, rail), *[(x + n * dx, rail) for n in range(COLS)])
+                label(p.nets["2"], x - 12.7, rail, 0)
+                junction(x, rail)
+        for c in range(COLS):
+            for bank, off in (("A", 10.16), ("B", 15.24)):
+                rows = [r for r in range(ROWS) if by[f"D{r * COLS + c + 1}"].nets["1"][3] == bank]
+                x = lx + c * dx + off
+                ys = [ly - 10.16] + [ly + r * dy + 5.08 for r in rows]
+                wire(*[(x, y) for y in ys])
+                for y in ys[1:-1]:
+                    junction(x, y)
+                label(f"CS_{bank}{c}", x, ys[0], 90)
 
-    # touch matrix
-    kx, ky, kd = 279.4, 256.54, 20.32
-    note("TOUCH MATRIX (front board): rings = drive (X, rows), pads = sense (Y, columns)", kx - 22, ky - 30, 2.5)
-    for p in group("key"):
-        r, c = divmod(int(p.ref[1:]) - 1, COLS)
-        x, y = kx + c * kd * 1.5, ky + r * kd
-        pos = place(p, x, y, 0, ref_at=(5.08, 1.27), val_at=(0, 0), custom=True, hide_val=True)
-        s, d = pos["1"], pos["2"]
-        yb, xb = s[0] + 7.62, d[1] + 5.08
-        wire((s[0], s[1]), (s[0], s[1] - 1.27), (yb, s[1] - 1.27))
-        wire((d[0], d[1]), (d[0], xb))
-        if c == 0:
-            wire((d[0] - 7.62, xb), *[(d[0] + n * kd * 1.5, xb) for n in range(COLS)])
-            label(p.nets["2"], d[0] - 7.62, xb, 0)
-        if c < COLS - 1:
-            junction(d[0], xb)
-        if r == 0:
-            wire((yb, s[1] - 2.54), *[(yb, s[1] - 1.27 + n * kd) for n in range(ROWS)])
-            label(p.nets["1"], yb, s[1] - 2.54, 90)
-        if r < ROWS - 1:
-            junction(yb, s[1] - 1.27)
+        note("LED DRIVER\nI2C mode (IFS low), addresses 0x40-0x43; broadcast 0x54-0x57", 25.4, 27.94, 2.5)
+        place(by["U1"], 93.98, 81.28, ref_at=(-10, -27.9), val_at=(4, -27.9))
+        note("I2C SWITCH\nThe driver's broadcast range contains the touch chip's address 0x56,\n"
+             "so the two never share a bus: channel 0 = touch chip, channel 1 = LED driver.\n"
+             "Address 0x77; each closed jumper JP1-JP3 clears one bit (0x70-0x77).", 25.4, 137.16, 2.0)
+        place(by["U2"], 93.98, 182.88, ref_at=(-12, -21.5), val_at=(10, -21.5))
+        note("Pull-ups, IFS strap, address resistors", 25.4, 213.36, 2.0)
+        rs = group("r")
+        for i, p in enumerate(rs):
+            place(p, 35.56 + i * 17.78, 233.68, 0, ref_at=(4.5, -1), val_at=(4.5, 1.5))
+        for i, p in enumerate(group("jp")):
+            place(p, 45.72 + i * 35.56, 256.54, 0, ref_at=(0, -4), val_at=(0, 4))
+        note("Decoupling", 25.4, 271.78, 2.0)
+        for i, p in enumerate(group("cap")):
+            place(p, 35.56 + i * 15.24, 289.56, 0, ref_at=(4.3, -1), val_at=(4.6, 1.5))
+        note("Cable in and out (5 V, ground, 3.3 V, I2C, shared interrupt; pull-ups on the controller) and link to the touch board",
+             25.4, 309.88, 2.0)
+        for ref, x in (("J2", 68.58), ("J3", 116.84), ("J1", 165.1)):
+            place(by[ref], x, 335.28, 0, ref_at=(3, -9), val_at=(3, 12))
+        hx, hy, px, py = 200.66, 335.28, 25.4, 365.76
+    else:
+        # touch matrix
+        kx, ky, kd = 190.5, 60.96, 20.32
+        note("TOUCH MATRIX: pads = receivers (rows), rings = transmitters (columns)", kx - 22, ky - 30, 2.5)
+        for p in group("key"):
+            r, c = divmod(int(p.ref[1:]) - 1, COLS)
+            x, y = kx + c * kd * 1.5, ky + r * kd
+            pos = place(p, x, y, 0, ref_at=(5.08, 1.27), val_at=(0, 0), custom=True, hide_val=True)
+            s, d = pos["1"], pos["2"]                              # pad on top, ring on the left
+            yb = s[1] - 1.27
+            wire((s[0], s[1]), (s[0], yb))
+            if c == 0:
+                wire((s[0] - 12.7, yb), *[(s[0] + n * kd * 1.5, yb) for n in range(COLS)])
+                label(p.nets["1"], s[0] - 12.7, yb, 0)
+            if c < COLS - 1:
+                junction(s[0], yb)
+            xb = d[0] - 1.27
+            wire((d[0], d[1]), (xb, d[1]))
+            if r == 0:
+                wire((xb, d[1] - 10.16), *[(xb, d[1] + n * kd) for n in range(ROWS)])
+                label(p.nets["2"], xb, d[1] - 10.16, 90)
+            if r < ROWS - 1:
+                junction(xb, d[1])
 
-    note("LED DRIVER (back board)\nI2C mode (IFS low), chip address bits ADDR1:0 = 00", 25.4, 27.94, 2.5)
-    place(by["U1"], 93.98, 81.28, ref_at=(-10, -27.9), val_at=(4, -27.9))
-    note("TOUCH CONTROLLER (front board)\nTWI0 on PC2/PC3 = tile bus, TWI1 on PF2/PF3 = LED driver", 25.4, 144.78, 2.5)
-    place(by["U2"], 93.98, 198.12, ref_at=(8, -29.2), val_at=(18, 30.5))
-
-    note("Series resistors: ESD and noise, between electrodes and U2", 25.4, 254, 2.0)
-    for i, p in enumerate(group("ry") + group("rx")):
-        x, y = 45.72 + (i // 7) * 60.96, 266.7 + (i % 7) * 7.62
-        place(p, x, y, 90, ref_at=(-1.6, -2.0), val_at=(1.9, -2.0), stub=5.08)
-    note("Pull-ups (stack bus) and IFS strap", 25.4, 322.58, 2.0)
-    for i, p in enumerate(group("pull") + group("drvr")):
-        place(p, 35.56 + i * 25.4, 342.9, 0, ref_at=(4.5, -1), val_at=(4.5, 1.5))
-    note("Decoupling: C1-C5 at U1, C6-C8 at U2", 139.7, 322.58, 2.0)
-    for i, p in enumerate(group("cap")):
-        place(p, 144.78 + i * 12.7, 342.9, 0, ref_at=(4.3, -1), val_at=(4.6, 1.5))
-    note("Tile bus with ESD protection; J1/J2 sit on the middle line, so both boards of a stack connect 1:1.\n"
-         "Tile bus pull-ups belong on the host.", 25.4, 365.76, 2.0)
-    place(by["J1"], 68.58, 386.08, 0, ref_at=(3, -7.5), val_at=(3, 9.5))
-    place(by["J2"], 116.84, 386.08, 0, ref_at=(3, -7.5), val_at=(3, 7.5))
-    place(by["D43"], 165.1, 386.08, 0, ref_at=(8, -6.4), val_at=(11, 7.0))
-    place(by["TP1"], 200.66, 386.08, 180, ref_at=(4, 3), val_at=(5, 5.5))
+        note("TOUCH CHIP\nI2C address 0x56, RDY = interrupt, open drain\nPull-ups are on the LED board", 25.4, 27.94, 2.5)
+        place(by["U1"], 78.74, 66.04, ref_at=(-10, -20.3), val_at=(4, -20.3))
+        note("Series resistors: ESD and noise", 25.4, 96.52, 2.0)
+        for i, p in enumerate(group("rx")):
+            place(p, 45.72 + (i // 7) * 60.96, 109.22 + (i % 7) * 7.62, 90, ref_at=(-1.6, -2.0), val_at=(1.9, -2.0), stub=5.08)
+        note("Decoupling", 25.4, 167.64, 2.0)
+        for i, p in enumerate(group("cap")):
+            place(p, 35.56 + i * 17.78, 185.42, 0, ref_at=(4.3, -1), val_at=(4.6, 1.5))
+        note("Link to the LED board", 25.4, 203.2, 2.0)
+        place(by["J1"], 68.58, 220.98, 0, ref_at=(3, -9), val_at=(3, 9.5))
+        hx, hy, px, py = 111.76, 220.98, 25.4, 243.84
     for i, p in enumerate(group("hole")):
-        place(p, 215.9 + i * 10.16, 386.08, 0, ref_at=(0, -6), val_at=(0, -3.8), hide_val=True)
-    for i, net in enumerate(("+5V", "GND")):                   # tell ERC that the connector feeds these
-        x = 25.4 + i * 15.24
-        power(net, x, 388.62)
-        wire((x, 388.62), (x + 5.08, 388.62))
-        power(net, x + 5.08, 388.62, "PWR_FLAG")
+        place(p, hx + i * 10.16, hy, 0, ref_at=(0, -6), val_at=(0, -3.8), hide_val=True)
+    used = {n for p in parts for n in p.nets.values()}
+    for i, net in enumerate(n for n in POWER if n in used):    # tell ERC that the connector feeds these
+        x = px + i * 15.24
+        power(net, x, py)
+        wire((x, py), (x + 5.08, py))
+        power(net, x + 5.08, py, "PWR_FLAG")
 
-    out = (f'(kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "{ROOT}") (paper "A2")\n'
-           f'(title_block (title "Everyday light tile") (date "2026-12-23") (rev "0.1") '
-           f'(comment 1 "One board design, used twice: front = touch, back = LEDs (flipped top to bottom)"))\n'
+    out = (f'(kicad_sch (version 20250114) (generator "make_schematic.py") (generator_version "9.0") (uuid "{ROOT}") (paper "{"A2" if board == "led" else "A3"}")\n'
+           f'(title_block (title "Everyday light tile, {board} board") (date "2026-12-23") (rev "0.2") '
+           f'(comment 1 "Generated from parts.py"))\n'
            f'(lib_symbols\n' + "\n".join(libs.values()) + ")\n" + "\n".join(body)
            + '\n(sheet_instances (path "/" (page "1")))\n(embedded_fonts no)\n)\n')
     open(os.path.join(HERE, NAME + ".kicad_sch"), "w").write(out)
-    open(os.path.join(HERE, "sym-lib-table"), "w").write(
-        '(sym_lib_table\n  (version 7)\n  (lib (name "everyday")(type "KiCad")(uri "${KIPRJMOD}/lib/everyday.kicad_sym")(options "")(descr ""))\n)\n')
-    open(os.path.join(HERE, "fp-lib-table"), "w").write(
-        '(fp_lib_table\n  (version 7)\n  (lib (name "everyday")(type "KiCad")(uri "${KIPRJMOD}/lib/everyday.pretty")(options "")(descr ""))\n)\n')
 
 
 if __name__ == "__main__":
