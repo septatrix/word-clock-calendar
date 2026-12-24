@@ -3,6 +3,7 @@
 Reads the finished .kicad_pcb files, not the generator's numbers. Runs with KiCad's Python.
 """
 import os
+import struct
 import sys
 
 import pcbnew as pn
@@ -118,6 +119,74 @@ for layer, nm in ((pn.B_Cu, "back"),):
     print(f"  {nm} copper covers {100 * min(share):.1f} to {100 * max(share):.1f} % of the area around the pads")
     if max(share) > 0.03:
         bad.append("back copper shades a key")
+
+
+# 7. the light grid touches no part, and leaves every screw hole and window free
+def triangles(fn):
+    data = open(fn, "rb").read()
+    n = struct.unpack_from("<I", data, 80)[0]
+    assert len(data) == 84 + 50 * n, "expected a binary STL"
+    for i in range(n):
+        v = struct.unpack_from("<9f", data, 84 + 50 * i + 12)
+        yield [(v[k], -v[k + 1], v[k + 2]) for k in (0, 3, 6)]    # back to y down
+
+
+def meets(tri, lo, hi):
+    """Does the triangle reach into the box? Clip it by the six sides."""
+    for ax in range(3):
+        for sign, lim in ((1, lo[ax]), (-1, -hi[ax])):
+            out = []
+            for p, q in zip(tri, tri[1:] + tri[:1]):
+                a, b = sign * p[ax] - lim, sign * q[ax] - lim
+                if a > 0:
+                    out.append(p)
+                if a * b < 0:
+                    out.append(tuple(u + (w - u) * a / (a - b) for u, w in zip(p, q)))
+            tri = out
+            if not tri:
+                return False
+    return True
+
+
+def solid_at(x, y, z):
+    """Inside the grid: an odd number of faces above the point."""
+    n = 0
+    for (ax, ay, az), (bx, by, bz), (cx_, cy_, cz) in grid:
+        d = (by - cy_) * (ax - cx_) + (cx_ - bx) * (ay - cy_)
+        if abs(d) < 1e-12:
+            continue
+        u = ((by - cy_) * (x - cx_) + (cx_ - bx) * (y - cy_)) / d
+        v = ((cy_ - ay) * (x - cx_) + (ax - cx_) * (y - cy_)) / d
+        if u > 0 and v > 0 and u + v < 1 and u * az + v * bz + (1 - u - v) * cz > z:
+            n += 1
+    return n % 2 == 1
+
+
+def body(ref, board):
+    """Pads and component outline, without the courtyard."""
+    f = fps[board][ref]
+    bs = [p.GetBoundingBox() for p in f.Pads()]
+    bs += [g.GetBoundingBox() for g in f.GraphicalItems() if g.GetLayer() in (pn.F_Fab, pn.B_Fab) and isinstance(g, pn.PCB_SHAPE)]
+    return (min(mm(q.GetLeft()) for q in bs), min(mm(q.GetTop()) for q in bs),
+            max(mm(q.GetRight()) for q in bs), max(mm(q.GetBottom()) for q in bs))
+
+
+grid = list(triangles(os.path.join(HERE, "light-grid.stl")))
+AIR = 0.08                                                     # around every part
+tested = [("touch", r, GAP - h - AIR, GAP) for r, h in back] + [("led", r, 0, h + AIR) for r, h in front]
+for board, ref, z0, z1 in tested:
+    x0, y0, x1, y1 = body(ref, board)
+    lo, hi = (x0 - AIR, y0 - AIR, z0 + 0.001), (x1 + AIR, y1 + AIR, z1 - 0.001)
+    if any(meets(t, lo, hi) for t in grid) or solid_at((x0 + x1) / 2 + 0.013, (y0 + y1) / 2 + 0.017, (z0 + z1) / 2):
+        bad.append(f"the light grid collides with {ref} of the {board} board")
+for x, y, *_ in pads["touch"]:
+    if solid_at(x + 0.013, y + 0.017, GAP / 2) or not solid_at(x + 2.013, y + 0.017, GAP / 2):
+        bad.append(f"the light grid does not hold the screw at {x:.0f}, {y:.0f}")
+for i in range(1, 43):
+    c = fps["touch"][f"K{i}"].GetPosition()
+    if any(solid_at(mm(c.x) + dx, mm(c.y) + dy, GAP - 0.01) for dx, dy in ((0.01, 0.02), (4.6, 0.02), (-4.6, 0.02), (1, 3.9), (1, -3.9))):
+        bad.append(f"the light grid covers the window of K{i}")
+print(f"  light grid: {len(tested)} parts have at least {AIR} mm of air")
 
 print("\n".join(bad) if bad else "stack check passed")
 sys.exit(bool(bad))

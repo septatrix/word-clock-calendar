@@ -4,6 +4,7 @@
 #   ./build.sh --route [touch|led]   also route the open connections again, of one board or both (minutes)
 # New routes can cut off a piece of the ground copper. The DRC at the end reports that;
 # then go back to the routes-*.txt in git, or move the parts a little and try again.
+# The light grid is separate: make_grid.py needs build123d. The last check here compares it with the boards.
 # ROUTER=<file> uses an already compiled route.c, for machines without a compiler.
 set -e
 cd "$(dirname "$0")"

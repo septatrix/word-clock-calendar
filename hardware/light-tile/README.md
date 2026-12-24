@@ -4,7 +4,7 @@ KiCad 9 projects for the 100 × 100 mm light tile with gold hexagon pads
 (the design rendered by `blender/light.py` with `PAD=gold` on the `feat/blender-renders` branch).
 This is a draft that has never been built.
 
-A tile is a stack of two different two-layer boards, 3 mm apart:
+A tile is a stack of two different two-layer boards, 3 mm apart, with a 3D-printed light grid between them:
 
 | | Touch board (front) | LED board (rear) |
 |---|---|---|
@@ -77,10 +77,25 @@ A wider receiver strip (`STRIP` in `design.py`) gives a little more signal and c
 
 J1 on the touch board is a surface-mount pin header.
 Its pins pass through the LED board and are soldered on the rear.
-Spacers are M2 × 3 mm.
 J2 and J3 are soldered by hand.
-A light grid (3D-printed walls between the cells) belongs into the 3 mm gap; it is not designed yet.
-It needs notches for the bridges between neighbouring keys, which are up to 0.55 mm high.
+Four M2 × 8 mm screws hold the stack together, with nuts on the rear.
+The light grid takes the place of spacers.
+
+## Light grid
+
+`light-grid.stl` is one flat part, 99 × 99 × 3 mm and 18 cm³.
+Each LED shines into a cavity that widens towards its window.
+Blind pockets make room for the 0 Ω bridges, with a 0.45 mm wall towards the light on either side.
+
+- Print it in opaque white, solid, without supports, with the pockets facing up.
+- The thickness of 3.0 mm sets the distance between the boards.
+  Below 2.9 mm the header J1 no longer fits.
+- The pockets face the touch board, and the two rails point towards the month panel.
+
+A ray-traced estimate with one lit day: its neighbours show about 0.6 % of its brightness,
+against 1.2 % without a grid, and the lit day gets a quarter brighter.
+What remains probably passes through the touch board itself.
+The model does not scatter light inside the FR4 or let it through the plastic, so expect more on a real tile.
 
 ## Files
 
@@ -92,11 +107,13 @@ Either change the scripts, or stop using them once you continue by hand.
 `./build.sh --route touch` (or `led`) also routes that board again with the small router in `route.c`.
 New routes can cut off a piece of ground copper; the checks report it.
 `simulate_key.py` needs numpy and scipy.
+`make_grid.py` writes the light grid as STL and STEP; it needs build123d and is not part of `build.sh`.
 The rest needs KiCad 9; the official `kicad/kicad:9.0.9` container works for everything except compiling `route.c`.
 
 `check_stack.py` covers what DRC cannot see:
 LEDs behind their keys, the header meeting the same nets, facing parts fitting into the gap,
-no tracks or vias on the face, complete copper frames around the keys, and copper in the light path.
+no tracks or vias on the face, complete copper frames around the keys, copper in the light path,
+and the light grid (as STL) staying clear of all parts, screws and windows.
 
 ## Open points before ordering
 
@@ -104,7 +121,7 @@ no tracks or vias on the face, complete copper frames around the keys, and coppe
 - Touch sensitivity can only be settled on a prototype.
   If it is too low, widen the receiver strip or use a thinner board.
 - Brightness needs a prototype too.
-- Light bleed between the cells.
+- Light bleed between the cells, through the touch board and through the thin walls of the light grid.
 - Choose the LED part and check its polarity against the footprint (pad 1 = cathode).
 - No ESD arrays; the board itself insulates the electrodes from the finger.
   The gold around the keys is not grounded, so test this on the prototype.

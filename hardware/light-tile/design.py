@@ -22,6 +22,13 @@ STRIP, STRIP_X = 0.8, 2.6             # receiver strip behind the gold pad: widt
 WIRE = 0.2                            # the same line where it passes the rings, hidden by the gold spokes
 ROW_EXIT = 92.9                       # the rows leave the key field here, clear of the last column
 COL_EDGE = 0.29                       # a column's frame ends this far left of the next column's line
+# light grid: the printed part between the boards
+GRID_FLOOR = 3.2                      # cavity at the LED board, 'apothem' as in hexagon(); at the touch board it is WINDOW
+GRID_TIP = 4.65                       # the cavities are cut off here, which leaves a wall beside the bridges
+POCKET = (1.8, 1.0, 0.75)             # blind pocket over a bridge: length, width, depth
+GRID_TOP = 21.5                       # the grid covers the tile below this line, above it are the parts
+RAIL = 5.5                            # width of the two rails up to the upper screws
+GRID_HOLE = 2.3                       # M2 screws
 # LED board: sink lines left and right of the LEDs, scan line trunks on the left edge
 DX_SINK, DX_ANODE = 2.6, 1.7
 TRUNK_X = [6.4, 5.4, 4.4]
