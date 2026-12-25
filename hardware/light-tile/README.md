@@ -1,4 +1,4 @@
-# Light tile: touch board revision 0.5, LED board revision 0.3
+# Light tile: touch board revision 0.6, LED board revision 0.3
 
 KiCad 9 projects for the 100 × 100 mm light tile with gold hexagon pads
 (the design rendered by `blender/light.py` with `PAD=gold` on the `feat/blender-renders` branch).
@@ -20,7 +20,7 @@ There is no firmware on a tile.
 ## Circuit
 
 - **Touch keys:** the gold pads and rings on the face are connected to nothing.
-  On the back, a small receiver hexagon (rows) sits behind each pad,
+  On the back, a small receiver hexagon with six thin spokes (rows) sits behind each pad,
   and the copper around the window is the transmitter (columns), hidden under the black mask.
   The pad couples the two through the board, and a finger on the pad takes that coupling away.
   The window stays almost clear for the light.
@@ -59,15 +59,16 @@ There is copper on the face only where it is gold.
 Any other copper would show as a step in the black mask, and next to the keys it would also weaken the touch signal.
 So the whole face, apart from the rings around the screws, is connected to nothing.
 
-Six gold spokes join each pad with its rings.
-The two at the tips hide the shadow of the row line behind them, the other four make the pattern symmetric.
+The row line crosses the lit window behind the two tips of a key.
+Four more spokes of the same width run to the other corners on the back,
+so whatever shadow they cast on the rings is symmetric.
 
 `simulate_key.py` estimates the signal of a key with a small field solver:
 
 | Touch board | Untouched | Touched | Change | Window covered on the back |
 |---|---|---|---|---|
-| Revision 0.5, hexagon | 0.57 pF | 0.25 pF | −0.32 pF, −56 % | 11 % |
-| The same with ground on the face | 0.32 pF | 0.22 pF | −0.10 pF, −30 % | 11 % |
+| Revision 0.6, hexagon with spokes | 0.79 pF | 0.43 pF | −0.36 pF, −45 % | 15 % |
+| The same with ground on the face | 0.50 pF | 0.38 pF | −0.12 pF, −24 % | 15 % |
 | Revision 0.4, 0.8 mm strip | 0.51 pF | 0.24 pF | −0.26 pF, −52 % | 8 % |
 
 The touch chip accepts 0.2 to 9 pF.
@@ -76,7 +77,7 @@ so the real change will be smaller.
 A larger receiver (`RECEIVER` in `design.py`) gives more signal and covers more of the window.
 
 The row lines on the right margin have no shield in front of them.
-A hand resting there changes the last column by about 0.06 pF, a fifth of a touch,
+A hand resting there changes the last column by about 0.06 pF, a sixth of a touch,
 so set the threshold well above that.
 
 ## Assembly

@@ -22,7 +22,7 @@ LP = {"L": [("1", "VCC", "power_in"), None, None, ("15", "VLED", "power_in"), No
             ("11", "SW0", "output"), ("12", "SW1", "output"), ("13", "SW2", "output"), ("14", "SW3", "output")],
       "R": [(str(n), f"CS{i}", "output") for i, n in enumerate([2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24])]}
 
-REV = {"touch": "0.5", "led": "0.3"}
+REV = {"touch": "0.6", "led": "0.3"}
 
 
 def pin(num, name, kind, x, y, rot, length=2.54, hide=False):

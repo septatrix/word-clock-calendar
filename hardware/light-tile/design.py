@@ -19,8 +19,8 @@ GAP = 3.0                             # between the two boards (M2 x 3 mm spacer
 THICK = 1.6                           # touch board
 WINDOW = OUTER + 0.15                 # opening in the copper on the back, hexagon
 RECEIVER = 0.45                       # receiver hexagon behind the gold pad, relative to the pad
-SPOKE = 0.2                           # gold spokes that join pad and rings at the six corners
-WIRE = 0.2                            # the same line where it passes the rings, hidden by the gold spokes
+SPOKE_END = OUTER - 0.15               # the spokes of the receiver end behind the outermost gold ring, 'apothem'
+WIRE = 0.2                            # row line and spokes of the receiver: six equal shadows on the rings
 ROW_EXIT = 92.9                       # the rows leave the key field here, clear of the last column
 COL_EDGE = 0.29                       # a column's frame ends this far left of the next column's line
 # light grid: the printed part between the boards

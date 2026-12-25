@@ -134,7 +134,7 @@ for layer, nm in ((pn.B_Cu, "back"),):
         band.BooleanIntersection(cu)
         share.append(band.Area() / total)
     print(f"  {nm} copper covers {100 * min(share):.1f} to {100 * max(share):.1f} % of the area around the pads")
-    if max(share) > 0.03:
+    if max(share) > 0.08:
         bad.append("back copper shades a key")
 
 

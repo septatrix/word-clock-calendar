@@ -1,7 +1,7 @@
 """Estimate the touch signal of one key with a small electrostatic field solver (needs numpy and scipy).
 
-Model: one 12 mm cell, repeated in all directions. Front: the floating gold pad joined with its rings, no other copper.
-Back: the receiver hexagon behind the pad, the transmitter frame around the window, the pads of the bridge.
+Model: one 12 mm cell, repeated in all directions. Front: the floating gold pad and rings, no other copper.
+Back: the receiver hexagon with its spokes behind the pad, the transmitter frame around the window, the pads of the bridge.
 The LED board is a grounded plane 3 mm behind.
 A finger is modelled as a ground connection of the pad and its rings.
 Left out: the floating gold dots, and the fact that only one column is driven at a time.
@@ -16,7 +16,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sl
 
-from design import BANDS, GAP, OUTER, PAD_EDGE, PITCH, RECEIVER, THICK, WINDOW, WIRE, hexagon
+from design import BANDS, GAP, OUTER, PAD_EDGE, PITCH, RECEIVER, SPOKE_END, THICK, WINDOW, WIRE, hexagon
 
 EPS0, ER = 8.854e-3, 4.5                                       # pF/mm
 H = 0.1                                                        # grid, mm
@@ -43,9 +43,14 @@ def solve(thick, size, touched, ground=False):
 
     pw, ph = hexagon(0, 0, PAD_EDGE)[0][0], hexagon(0, 0, PAD_EDGE)[1][1]
 
+    sx, sy = hexagon(0, 0, SPOKE_END)[1]
+    reach = np.hypot(sx, sy)
+    sx, sy = sx / reach, sy / reach
+
     def row(g):
         """Receiver copper, grown by g: thin wire, hexagon behind the pad, solder pads of the bridges."""
         return ((x_ < 5.75 + g) & (y_ < WIRE / 2 + g) | (y_ < size * ph + g) & (x_ < size * pw + 1.155 * g - 0.577 * y_)
+                | (abs(x_ * sy - y_ * sx) < WIRE / 2 + g) & (x_ * sx + y_ * sy < reach + g) & (x_ > 0.5)
                 | (abs(x_ - 5.49) < 0.27 + g) & (y_ < 0.32 + g))
     window = inside(X, Y, WINDOW)
     mark[:, :, back][~window & ~row(0.25) & (x_ < 5.75) | (x_ > 5.9)] = 2
@@ -53,11 +58,12 @@ def solve(thick, size, touched, ground=False):
     cover = (mark[:, :, back][window] > 0).mean()
     f = np.where(inside(X, Y, WINDOW) | (not ground), 0, 1)
     f[inside(X, Y, PAD_EDGE)] = 4
-    a = PAD_EDGE
+    a, ring = PAD_EDGE, 4
     for kind, w in BANDS:
         if kind == "gold":
+            ring += 1
             mid = a + w / 2                                    # at least one grid cell wide
-            f[inside(X, Y, mid + max(w, H) / 2) & ~inside(X, Y, mid - max(w, H) / 2)] = 4      # the spokes join it with the pad
+            f[inside(X, Y, mid + max(w, H) / 2) & ~inside(X, Y, mid - max(w, H) / 2)] = ring
         a += w
     if touched:
         f[f >= 4] = 1
@@ -67,7 +73,7 @@ def solve(thick, size, touched, ground=False):
     free = mark == 0
     dof[free] = np.arange(free.sum())
     m = free.sum()
-    for c in (4,):
+    for c in (4, 5, 6, 7):
         if (mark == c).any():
             dof[mark == c] = m
             m += 1

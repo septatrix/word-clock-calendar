@@ -1,7 +1,7 @@
 """Write the project's footprints: the hexagonal key and the touch chip."""
 import math
 import os
-from design import BANDS, OUTER, PAD_EDGE, RECEIVER, SPOKE, WINDOW, WIRE, hexagon
+from design import BANDS, OUTER, PAD_EDGE, RECEIVER, SPOKE_END, WINDOW, WIRE, hexagon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -21,27 +21,27 @@ def half(a, side):
 
 
 def rings():
-    """Three closed gold rings, each as two halves, joined to the pad by a spoke at every corner.
-    The spokes at the two tips hide the shadow of the row line behind them."""
+    """Three closed gold rings, each as two halves."""
     out, a = [], PAD_EDGE
     for kind, w in BANDS:
         if kind == "gold":
             out += [poly(half(a + w, s) + half(a, s)[::-1], "F.Cu") for s in (-1, 1)]
         a += w
-    for (x0, y0), (x1, y1) in zip(hexagon(0, 0, PAD_EDGE - 0.1), hexagon(0, 0, OUTER - 0.05)):
-        d = math.hypot(x1 - x0, y1 - y0)
-        nx, ny = -(y1 - y0) / d * SPOKE / 2, (x1 - x0) / d * SPOKE / 2
-        out.append(poly([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], "F.Cu"))
     return out
 
 
 def receiver():
-    """Pad 1 on the back: a small hexagon behind the gold pad, with a thin line to both tips."""
-    x, b = hexagon(0, 0, OUTER)[0][0], WIRE / 2
-    h = [(RECEIVER * u, RECEIVER * v) for u, v in hexagon(0, 0, PAD_EDGE)]
-    tip = h[0][0] - b * (h[0][0] - h[1][0]) / h[1][1]             # where the line meets the slanted sides
-    p = [(-x, -b), (-tip, -b), h[4], h[5], (tip, -b), (x, -b)]
-    p += [(q, -y) for q, y in p[::-1]]
+    """Pad 1 on the back: a small hexagon behind the gold pad, with a thin spoke to every corner.
+    The row line arrives on the spokes at the two tips, the other four only make the shadows symmetric."""
+    b, tip = WIRE / 2, hexagon(0, 0, OUTER)[0][0]
+    ends = [(tip, 0) if i == 0 else (-tip, 0) if i == 3 else q for i, q in enumerate(hexagon(0, 0, SPOKE_END))]
+    p = []
+    for i, (u, v) in enumerate(hexagon(0, 0, PAD_EDGE)):
+        (x0, y0), (x1, y1) = (RECEIVER * u, RECEIVER * v), ends[i]
+        d = math.hypot(x1 - x0, y1 - y0)
+        dx, dy = (x1 - x0) / d, (y1 - y0) / d
+        x0, y0 = x0 - 0.06 * dx, y0 - 0.06 * dy                 # where the spoke leaves the slanted sides
+        p += [(x0 + b * dy, y0 - b * dx), (x1 + b * dy, y1 - b * dx), (x1 - b * dy, y1 + b * dx), (x0 - b * dy, y0 + b * dx)]
     return ('\t(pad "1" smd custom (at 0 0) (size 0.5 0.5) (layers "B.Cu") (options (clearance outline) (anchor circle)) '
             f'(primitives (gr_poly {pts(p)} (width 0) (fill yes))))')
 
