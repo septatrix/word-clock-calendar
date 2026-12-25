@@ -22,7 +22,7 @@ LP = {"L": [("1", "VCC", "power_in"), None, None, ("15", "VLED", "power_in"), No
             ("11", "SW0", "output"), ("12", "SW1", "output"), ("13", "SW2", "output"), ("14", "SW3", "output")],
       "R": [(str(n), f"CS{i}", "output") for i, n in enumerate([2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24])]}
 
-REV = {"touch": "0.4", "led": "0.3"}
+REV = {"touch": "0.5", "led": "0.3"}
 
 
 def pin(num, name, kind, x, y, rot, length=2.54, hide=False):
@@ -67,7 +67,7 @@ def own_symbols():
     ring = hexa + ") (stroke (width 0.254) (type default)) (fill (type none)))"
     pad = "(circle (center 0 0) (radius 1.143) (stroke (width 0) (type default)) (fill (type outline)))"
     key = ('(symbol "TouchKey" (pin_numbers (hide yes)) (pin_names (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) '
-           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: receiver strip and transmitter frame behind a floating pad", 5.08)
+           + props("K", "TouchKey", "everyday:HexKey_12mm", "", "Mutual-capacitance key: receiver hexagon and transmitter frame behind a floating pad", 5.08)
            + f' (symbol "TouchKey_0_1" {ring} {pad})'
            + f' (symbol "TouchKey_1_1" {pin("1", "Y", "passive", 0, 5.08, 270, 3.937)} {pin("2", "X", "passive", -5.08, 0, 0)}) (embedded_fonts no))')
     return {"LP5864RSM": lp, "IQS7211E": iqs, "TouchKey": key}

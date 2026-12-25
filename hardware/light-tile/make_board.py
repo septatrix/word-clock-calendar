@@ -209,35 +209,40 @@ def main():
     e = shape(pn.Edge_Cuts, pn.SHAPE_T_RECT, False, 0.1)
     e.SetStart(P(0, 0)), e.SetEnd(P(SIZE, SIZE))
 
-    # ---- gold artwork: openings in the front mask over the ground copper ----
+    # ---- gold artwork ----
+    # The face has copper only where it is gold. Any other copper would show as a step in the black mask.
     gold = []                                                  # kept clear of tracks on the front
+    LAP = 0.05                                                 # the mask overlaps the edge of the copper
 
-    def circle(x, y, rad, layer=pn.F_Mask):
-        s = shape(layer, pn.SHAPE_T_CIRCLE)
-        s.SetCenter(P(x, y)), s.SetEnd(P(x + rad, y))
+    def art(kind, rim, fill, width=0.0):
+        """The same shape as mask opening and, a little larger, as copper."""
+        for layer, g in ((pn.F_Mask, 0), (F, LAP)):
+            s = shape(layer, kind, fill, width + 2 * g)
+            rim(s)
+
+    def circle(x, y, rad):
+        art(pn.SHAPE_T_CIRCLE, lambda s: (s.SetCenter(P(x, y)), s.SetEnd(P(x + rad, y))), True)
         gold.append((x - rad, y - rad, x + rad, y + rad))
 
     def line(x0, y0, x1, y1, w=0.3):
-        s = shape(pn.F_Mask, pn.SHAPE_T_SEGMENT, False, w)
-        s.SetStart(P(x0, y0)), s.SetEnd(P(x1, y1))
+        art(pn.SHAPE_T_SEGMENT, lambda s: (s.SetStart(P(x0, y0)), s.SetEnd(P(x1, y1))), False, w)
         gold.append((min(x0, x1) - w / 2, min(y0, y1) - w / 2, max(x0, x1) + w / 2, max(y0, y1) + w / 2))
 
     if BOARD == "touch":
-        x0, y0, x1, y1 = FIELD
-        s = shape(pn.F_Mask, pn.SHAPE_T_RECT)
-        s.SetStart(P(x0 + 0.6, y0 + 0.6)), s.SetEnd(P(x1 - 0.6, y1 - 0.6)), s.SetWidth(mm(1.2))    # rounded by the pen
+        x0, y0, x1, y1 = FIELD                                 # the corners are rounded by the pen
+        art(pn.SHAPE_T_RECT, lambda s: (s.SetStart(P(x0 + 0.6, y0 + 0.6)), s.SetEnd(P(x1 - 0.6, y1 - 0.6))), True, 1.2)
         gold.append(FIELD)
         for r in range(1, ROWS):
             for c in range(1, COLS):
                 ix, iy = X0 + PITCH * c, Y0 + PITCH * r
-                for dx, dy, rad in ((0, 0, 0.5), (1.45, 0, 0.26), (-1.45, 0, 0.26), (0, 1.45, 0.26), (0, -1.45, 0.26)):
-                    circle(ix + dx, iy + dy, rad, F)           # dots of their own, there is no ground around the keys
-                    circle(ix + dx, iy + dy, rad + 0.05)
+                circle(ix, iy, 0.5)
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    circle(ix + dx * 1.45, iy + dy * 1.45, 0.26)
         for hx, hy in HOLES:
             sx, sy, rr = (1 if hx < 50 else -1), (1 if hy < 50 else -1), 5.5
-            a = shape(pn.F_Mask, pn.SHAPE_T_ARC, False, 0.3)
             k = rr * 0.5 ** 0.5
-            a.SetArcGeometry(P(hx + sx * rr, hy), P(hx + sx * k, hy + sy * k), P(hx, hy + sy * rr))
+            art(pn.SHAPE_T_ARC, lambda s: s.SetArcGeometry(
+                P(hx + sx * rr, hy), P(hx + sx * k, hy + sy * k), P(hx, hy + sy * rr)), False, 0.3)
             for i in range(12):                                    # boxes along the arc
                 t = math.pi / 2 * (i + 0.5) / 12
                 ax, ay = hx + sx * rr * math.cos(t), hy + sy * rr * math.sin(t)
@@ -247,10 +252,11 @@ def main():
             circle(hx + sx * (rr + 6.8), hy, 0.45)
             circle(hx, hy + sy * (rr + 6.8), 0.45)
         for c, letter in enumerate("MTWTFSS"):
-            t = pn.PCB_TEXT(b)
-            t.SetText(letter), t.SetLayer(pn.F_Mask), t.SetPosition(P(cell(0, c)[0], WEEKDAY_Y))
-            t.SetTextSize(P(2.3, 2.5)), t.SetTextThickness(mm(0.32))
-            b.Add(t)
+            for layer, g in ((pn.F_Mask, 0), (F, LAP)):
+                t = pn.PCB_TEXT(b)
+                t.SetText(letter), t.SetLayer(layer), t.SetPosition(P(cell(0, c)[0], WEEKDAY_Y))
+                t.SetTextSize(P(2.3, 2.5)), t.SetTextThickness(mm(0.32 + 2 * g))
+                b.Add(t)
             x = cell(0, c)[0]
             gold.append((x - 1.5, WEEKDAY_Y - 1.6, x + 1.5, WEEKDAY_Y + 1.6))
 
@@ -270,8 +276,8 @@ def main():
             silk(f"A{i}=0", pad_xy(f"JP{i + 1}", "1")[0] + 0.65, 7.8, 0.8, 0)
         silk("address 0x77 if all open", 12, 16.6, 0.8, 0)
 
-    # ---- ground on both sides ----
-    for layer in (F, B):
+    # ---- ground: on both sides of the LED board, on the back of the touch board ----
+    for layer in (F, B) if BOARD == "led" else (B,):
         z = pn.ZONE(b)
         z.SetLayer(layer), z.SetNet(net("GND"))
         pts = pn.VECTOR_VECTOR2I([P(0.4, 0.4), P(SIZE - 0.4, 0.4), P(SIZE - 0.4, SIZE - 0.4), P(0.4, SIZE - 0.4)])
@@ -290,13 +296,6 @@ def main():
             z.SetLocalClearance(mm(0.2)), z.SetMinThickness(mm(0.15))
             z.SetPadConnection(pn.ZONE_CONNECTION_FULL), z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
             b.Add(z)
-        # no ground on the face around the keys: it would take most of the signal
-        z = pn.ZONE(b)
-        z.SetIsRuleArea(True), z.SetLayer(F), z.SetDoNotAllowCopperPour(True)
-        z.SetDoNotAllowTracks(False), z.SetDoNotAllowVias(False), z.SetDoNotAllowPads(False), z.SetDoNotAllowFootprints(False)
-        z.AddPolygon(pn.VECTOR_VECTOR2I([P(*q) for q in
-                                              [(7, 21.4), (93, 21.4)] + round_corner(97, -1) + round_corner(3, 1)[::-1]]))
-        b.Add(z)
     b.BuildListOfNets()
     b.BuildConnectivity()
 
@@ -308,11 +307,6 @@ def main():
     fix_project()
     stackup(path)
     print("saved", len(b.GetTracks()), "tracks and vias")
-
-
-def round_corner(hx, side):
-    """Lower corners of the area without ground: they follow the corner ornaments."""
-    return [(hx + side * 6.5 * math.cos(math.radians(a)), 97 - 6.5 * math.sin(math.radians(a))) for a in range(52, 13, -2)]
 
 
 def fix_project():
@@ -364,7 +358,7 @@ def write_dump(b, fn, gold, pad_xy):
                 continue
             group[kj] = k
             stack += [q for q in list(con.GetConnectedPads(j)) + list(con.GetConnectedTracks(j)) if q.m_Uuid.AsString() in ids]
-    if BOARD == "touch":                                       # the ground on the front joins the mounting holes
+    if BOARD == "touch":                                       # the ground on the back joins the mounting holes; DRC checks that
         through = {group[i.m_Uuid.AsString()] for i in items if i.GetNetname() == "GND" and i.IsOnLayer(F)}
         group = {k: min(through) if v in through else v for k, v in group.items()}
     gid = {k: n for n, k in enumerate(sorted(set(group.values())))}

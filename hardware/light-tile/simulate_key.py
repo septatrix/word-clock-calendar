@@ -1,12 +1,12 @@
 """Estimate the touch signal of one key with a small electrostatic field solver (needs numpy and scipy).
 
-Model: one 12 mm cell, repeated in all directions. Front: floating gold pad and rings, no other copper.
-Back: the receiver strip behind the pad, the transmitter frame around the window, the pads of the bridge.
+Model: one 12 mm cell, repeated in all directions. Front: the floating gold pad joined with its rings, no other copper.
+Back: the receiver hexagon behind the pad, the transmitter frame around the window, the pads of the bridge.
 The LED board is a grounded plane 3 mm behind.
 A finger is modelled as a ground connection of the pad and its rings.
 Left out: the floating gold dots, and the fact that only one column is driven at a time.
 
-usage: python3 simulate_key.py [strip width in mm ...]
+usage: python3 simulate_key.py [receiver size relative to the pad ...]
 """
 import os
 import sys
@@ -16,7 +16,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sl
 
-from design import BANDS, GAP, OUTER, PAD_EDGE, PITCH, STRIP, STRIP_X, THICK, WINDOW, WIRE, hexagon
+from design import BANDS, GAP, OUTER, PAD_EDGE, PITCH, RECEIVER, THICK, WINDOW, WIRE, hexagon
 
 EPS0, ER = 8.854e-3, 4.5                                       # pF/mm
 H = 0.1                                                        # grid, mm
@@ -27,7 +27,7 @@ def inside(X, Y, a):
     return (abs(Y) <= h + 1e-9) & (abs(X) <= w - abs(Y) * np.tan(np.radians(30)) + 1e-9)
 
 
-def solve(thick, strip, touched, ground=False):
+def solve(thick, size, touched, ground=False):
     n = round(PITCH / H)
     x = (np.arange(n) + 0.5) * H - PITCH / 2
     X, Y = np.meshgrid(x, x, indexing="ij")
@@ -41,9 +41,11 @@ def solve(thick, strip, touched, ground=False):
     mark[:, :, 0] = 1
     x_, y_ = abs(X), abs(Y)
 
+    pw, ph = hexagon(0, 0, PAD_EDGE)[0][0], hexagon(0, 0, PAD_EDGE)[1][1]
+
     def row(g):
-        """Receiver copper, grown by g: thin wire, wide strip behind the pad, solder pads of the bridges."""
-        return ((x_ < 5.75 + g) & (y_ < WIRE / 2 + g) | (x_ < STRIP_X + g) & (y_ < strip / 2 + g)
+        """Receiver copper, grown by g: thin wire, hexagon behind the pad, solder pads of the bridges."""
+        return ((x_ < 5.75 + g) & (y_ < WIRE / 2 + g) | (y_ < size * ph + g) & (x_ < size * pw + 1.155 * g - 0.577 * y_)
                 | (abs(x_ - 5.49) < 0.27 + g) & (y_ < 0.32 + g))
     window = inside(X, Y, WINDOW)
     mark[:, :, back][~window & ~row(0.25) & (x_ < 5.75) | (x_ > 5.9)] = 2
@@ -55,7 +57,7 @@ def solve(thick, strip, touched, ground=False):
     for kind, w in BANDS:
         if kind == "gold":
             mid = a + w / 2                                    # at least one grid cell wide
-            f[inside(X, Y, mid + max(w, H) / 2) & ~inside(X, Y, mid - max(w, H) / 2)] = 5      # joined at the tips
+            f[inside(X, Y, mid + max(w, H) / 2) & ~inside(X, Y, mid - max(w, H) / 2)] = 4      # the spokes join it with the pad
         a += w
     if touched:
         f[f >= 4] = 1
@@ -65,7 +67,7 @@ def solve(thick, strip, touched, ground=False):
     free = mark == 0
     dof[free] = np.arange(free.sum())
     m = free.sum()
-    for c in (4, 5):
+    for c in (4,):
         if (mark == c).any():
             dof[mark == c] = m
             m += 1
@@ -103,16 +105,16 @@ def solve(thick, strip, touched, ground=False):
 
 
 def job(a):
-    thick, strip, ground = a
-    c0, own, cover = solve(thick - 0.07, strip, False, ground)
-    c1, _, _ = solve(thick - 0.07, strip, True, ground)
-    return (f"{thick:.1f} mm   {strip:.1f} mm   {'yes' if ground else 'no '}      {c0:.3f} pF    {c1:.3f} pF   "
+    thick, size, ground = a
+    c0, own, cover = solve(thick - 0.07, size, False, ground)
+    c1, _, _ = solve(thick - 0.07, size, True, ground)
+    return (f"{thick:.1f} mm   {size:.2f}     {'yes' if ground else 'no '}      {c0:.3f} pF    {c1:.3f} pF   "
             f"{c1 - c0:+.3f} pF  {100 * (c1 / c0 - 1):+.0f} %   {100 * cover:.0f} %")
 
 
 if __name__ == "__main__":
-    print("board    strip    front gnd  untouched   touched    change            window covered")
-    jobs = [(THICK, w, False) for w in [float(a) for a in sys.argv[1:]] or [STRIP]] + [(THICK, STRIP, True)]
+    print("board    size     front gnd  untouched   touched    change            window covered")
+    jobs = [(THICK, w, False) for w in [float(a) for a in sys.argv[1:]] or [RECEIVER]] + [(THICK, RECEIVER, True)]
     with Pool(min(4, os.cpu_count())) as pool:
         for line in pool.imap(job, jobs):
             print(line, flush=True)

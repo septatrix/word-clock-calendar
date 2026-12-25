@@ -1,4 +1,4 @@
-# Light tile: touch board revision 0.4, LED board revision 0.3
+# Light tile: touch board revision 0.5, LED board revision 0.3
 
 KiCad 9 projects for the 100 × 100 mm light tile with gold hexagon pads
 (the design rendered by `blender/light.py` with `PAD=gold` on the `feat/blender-renders` branch).
@@ -20,7 +20,7 @@ There is no firmware on a tile.
 ## Circuit
 
 - **Touch keys:** the gold pads and rings on the face are connected to nothing.
-  On the back, a thin receiver strip (rows) runs behind each pad,
+  On the back, a small receiver hexagon (rows) sits behind each pad,
   and the copper around the window is the transmitter (columns), hidden under the black mask.
   The pad couples the two through the board, and a finger on the pad takes that coupling away.
   The window stays almost clear for the light.
@@ -55,23 +55,29 @@ A PH contact carries 2 A, so set the LED current limit with the number of chaine
 
 It carries only the gold artwork: no tracks and no vias.
 The only holes are those for the four screws.
-Their plating also connects the ground copper of the face, so the screws matter electrically.
-There is no ground copper on the face around the keys, because it would take two thirds of the signal.
-The gold dots there are connected to nothing.
-The edge of the ground copper runs around the key field and may show as a faint step in the black mask.
+There is copper on the face only where it is gold.
+Any other copper would show as a step in the black mask, and next to the keys it would also weaken the touch signal.
+So the whole face, apart from the rings around the screws, is connected to nothing.
+
+Six gold spokes join each pad with its rings.
+The two at the tips hide the shadow of the row line behind them, the other four make the pattern symmetric.
 
 `simulate_key.py` estimates the signal of a key with a small field solver:
 
 | Touch board | Untouched | Touched | Change | Window covered on the back |
 |---|---|---|---|---|
-| Revision 0.4, 1.6 mm | 0.51 pF | 0.24 pF | −0.26 pF, −52 % | 8 % |
-| The same with ground on the face | 0.30 pF | 0.22 pF | −0.08 pF, −28 % | 8 % |
-| Revision 0.3, 0.8 mm, two large electrodes | 0.45 pF | 0.11 pF | −0.34 pF, −75 % | 42 % |
+| Revision 0.5, hexagon | 0.57 pF | 0.25 pF | −0.32 pF, −56 % | 11 % |
+| The same with ground on the face | 0.32 pF | 0.22 pF | −0.10 pF, −30 % | 11 % |
+| Revision 0.4, 0.8 mm strip | 0.51 pF | 0.24 pF | −0.26 pF, −52 % | 8 % |
 
 The touch chip accepts 0.2 to 9 pF.
 The model treats the finger as a perfect ground connection and all columns as driven together,
 so the real change will be smaller.
-A wider receiver strip (`STRIP` in `design.py`) gives a little more signal and covers more of the window.
+A larger receiver (`RECEIVER` in `design.py`) gives more signal and covers more of the window.
+
+The row lines on the right margin have no shield in front of them.
+A hand resting there changes the last column by about 0.06 pF, a fifth of a touch,
+so set the threshold well above that.
 
 ## Assembly
 
@@ -112,19 +118,19 @@ The rest needs KiCad 9; the official `kicad/kicad:9.0.9` container works for eve
 
 `check_stack.py` covers what DRC cannot see:
 LEDs behind their keys, the header meeting the same nets, facing parts fitting into the gap,
-no tracks or vias on the face, complete copper frames around the keys, copper in the light path,
+no tracks, vias or hidden copper on the face, complete copper frames around the keys, copper in the light path,
 and the light grid (as STL) staying clear of all parts, screws and windows.
 
 ## Open points before ordering
 
 - Review by a person, especially the chip pinouts and the footprint of the touch chip against the datasheets.
 - Touch sensitivity can only be settled on a prototype.
-  If it is too low, widen the receiver strip or use a thinner board.
+  If it is too low, enlarge the receiver or use a thinner board.
 - Brightness needs a prototype too.
 - Light bleed between the cells, through the touch board and through the thin walls of the light grid.
 - Choose the LED part and check its polarity against the footprint (pad 1 = cathode).
 - No ESD arrays; the board itself insulates the electrodes from the finger.
-  The gold around the keys is not grounded, so test this on the prototype.
+  The gold on the face is not grounded, the month panel included, so test this on the prototype.
 - The rings are 0.15 mm at their narrowest and the gaps 0.17 mm; confirm with the board house.
 - The controller board and its firmware do not exist yet.
 

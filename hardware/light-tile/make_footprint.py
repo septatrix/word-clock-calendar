@@ -1,9 +1,9 @@
 """Write the project's footprints: the hexagonal key and the touch chip."""
+import math
 import os
-from design import BANDS, OUTER, PAD_EDGE, STRIP, STRIP_X, WINDOW, WIRE, hexagon
+from design import BANDS, OUTER, PAD_EDGE, RECEIVER, SPOKE, WINDOW, WIRE, hexagon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPOKE = 0.2
 
 
 def pts(p):
@@ -21,30 +21,33 @@ def half(a, side):
 
 
 def rings():
-    """Three closed gold rings, each as two halves, joined by a spoke at both tips
-    (the spokes hide the shadow of the tracks behind them)."""
-    out, a, inner = [], PAD_EDGE, None
+    """Three closed gold rings, each as two halves, joined to the pad by a spoke at every corner.
+    The spokes at the two tips hide the shadow of the row line behind them."""
+    out, a = [], PAD_EDGE
     for kind, w in BANDS:
         if kind == "gold":
-            inner = inner or a
             out += [poly(half(a + w, s) + half(a, s)[::-1], "F.Cu") for s in (-1, 1)]
         a += w
-    x0, x1 = hexagon(0, 0, inner)[0][0] + 0.1, hexagon(0, 0, OUTER)[0][0]
-    return out + [poly([(s * x0, -SPOKE / 2), (s * x1, -SPOKE / 2), (s * x1, SPOKE / 2), (s * x0, SPOKE / 2)], "F.Cu")
-                  for s in (-1, 1)]
+    for (x0, y0), (x1, y1) in zip(hexagon(0, 0, PAD_EDGE - 0.1), hexagon(0, 0, OUTER - 0.05)):
+        d = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / d * SPOKE / 2, (x1 - x0) / d * SPOKE / 2
+        out.append(poly([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], "F.Cu"))
+    return out
 
 
 def receiver():
-    """Pad 1 on the back: a strip behind the gold pad, thin where it passes the rings."""
-    x, a, b = hexagon(0, 0, OUTER)[0][0], STRIP / 2, WIRE / 2
-    p = [(-x, -b), (-STRIP_X, -b), (-STRIP_X, -a), (STRIP_X, -a), (STRIP_X, -b), (x, -b)]
+    """Pad 1 on the back: a small hexagon behind the gold pad, with a thin line to both tips."""
+    x, b = hexagon(0, 0, OUTER)[0][0], WIRE / 2
+    h = [(RECEIVER * u, RECEIVER * v) for u, v in hexagon(0, 0, PAD_EDGE)]
+    tip = h[0][0] - b * (h[0][0] - h[1][0]) / h[1][1]             # where the line meets the slanted sides
+    p = [(-x, -b), (-tip, -b), h[4], h[5], (tip, -b), (x, -b)]
     p += [(q, -y) for q, y in p[::-1]]
     return ('\t(pad "1" smd custom (at 0 0) (size 0.5 0.5) (layers "B.Cu") (options (clearance outline) (anchor circle)) '
             f'(primitives (gr_poly {pts(p)} (width 0) (fill yes))))')
 
 
 out = ['(footprint "HexKey_12mm"', "\t(version 20241229)", '\t(generator "make_footprint.py")', '\t(layer "F.Cu")',
-       '\t(descr "Hexagonal touch key: floating gold pad and rings on the front, receiver strip behind the pad, transmitter frame around the window (a zone on the board)")',
+       '\t(descr "Hexagonal touch key: floating gold pad and rings on the front, receiver hexagon behind the pad, transmitter frame around the window (a zone on the board)")',
        "\t(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)",
        '\t(property "Reference" "K" (at 0 -5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
        '\t(property "Value" "HexKey" (at 0 5.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',

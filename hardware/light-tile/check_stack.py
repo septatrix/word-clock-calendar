@@ -78,6 +78,23 @@ if n or vias:
 if any(p.GetDrillSize().x and not r.startswith("H") for r, f in fps["touch"].items() for p in f.Pads()):
     bad.append("a hole through the face")
 
+# copper under the black mask of the face would show as a step
+hidden, openings = pn.SHAPE_POLY_SET(), pn.SHAPE_POLY_SET()
+things = list(b.GetDrawings()) + [d for f in b.GetFootprints() for d in f.GraphicalItems()]
+for d in things:
+    for layer, out in ((pn.F_Cu, hidden), (pn.F_Mask, openings)):
+        if d.IsOnLayer(layer):
+            d.TransformShapeToPolygon(out, layer, pn.FromMM(0.06) if out is openings else 0, pn.FromMM(0.005), pn.ERROR_OUTSIDE)
+for z in b.Zones():
+    if z.IsOnLayer(pn.F_Cu) and not z.GetIsRuleArea():
+        hidden.BooleanAdd(z.GetFilledPolysList(pn.F_Cu))
+hidden.Simplify(), openings.Simplify()
+hidden.BooleanSubtract(openings)
+area = hidden.Area() / 1e12
+print(f"  copper hidden under the mask of the face: {area:.3f} mm2")
+if area > 0.05:
+    bad.append("hidden copper on the face, its edge would show")
+
 # 5. every key has its column's copper frame above and below the window
 for i in range(1, 43):
     f = fps["touch"][f"K{i}"]
